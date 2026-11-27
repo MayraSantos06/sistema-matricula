@@ -1,0 +1,232 @@
+# Universidade Monstros — Sistema de Matrículas
+
+> Uma experiência acadêmica monstruosamente organizada: alunos escolhem disciplinas, professores acompanham turmas e a secretaria prepara cada semestre.
+
+![Java](https://img.shields.io/badge/Java-25-orange) ![Spring%20Boot](https://img.shields.io/badge/Spring%20Boot-4.0.x-6DB33F) ![React](https://img.shields.io/badge/React-Vite-646CFF) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248) ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
+
+## Índice
+
+- [Links úteis](#links-úteis)
+- [Sobre o projeto](#sobre-o-projeto)
+- [Funcionalidades](#funcionalidades-principais)
+- [Tecnologias](#tecnologias-utilizadas)
+- [Arquitetura](#arquitetura)
+- [Instalação e execução](#instalação-e-execução)
+- [Estrutura de pastas](#estrutura-de-pastas)
+- [Demonstração](#demonstração)
+- [Testes](#testes)
+- [Documentação](#documentação)
+- [Autores e contribuição](#autores-e-contribuição)
+
+## Links úteis
+
+- Protótipo local: instruções em [Instalação e execução](#instalação-e-execução).
+- Documentos do projeto: diretório [`docs/`](docs/).
+- Template de referência: [template_README.md](https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web/blob/main/TEMPLATES/template_README.md).
+
+## Sobre o projeto
+
+Projeto acadêmico do Laboratório 03 da disciplina DIAW. O sistema simula a matrícula semestral da Universidade Monstros, com uma interface inspirada no campus e em seus personagens. A proposta cobre o fluxo da secretaria, a escolha de disciplinas por alunos, a consulta de turmas por professores e o aviso ao sistema de cobranças.
+
+O tema é lúdico; as regras de negócio são as do enunciado: quatro disciplinas obrigatórias como primeira opção, até duas alternativas, limite de 60 estudantes por turma e abertura da disciplina no semestre seguinte quando houver ao menos três inscrições confirmadas.
+
+## Funcionalidades principais
+
+- Login por usuário e senha para aluno, professor e secretaria.
+- Consulta do currículo semestral e das disciplinas disponíveis.
+- Seleção de quatro opções obrigatórias e até duas alternativas.
+- Cancelamento e alteração de escolhas durante o período de matrícula.
+- Limite de 60 inscrições por disciplina.
+- Fechamento do período com ativação a partir de três inscritos e cancelamento abaixo desse mínimo.
+- Consulta de alunos matriculados por disciplina para professores.
+- Notificação do sistema de cobranças após confirmação das matrículas.
+- Administração de cursos, disciplinas, usuários e períodos pela secretaria.
+
+## Tecnologias utilizadas
+
+### Front-end
+
+- React com Vite e JavaScript.
+- CSS responsivo com identidade visual própria da Universidade Monstros.
+
+### Back-end
+
+- Java 25 e Spring Boot 4.0.x.
+- Apache Maven (Maven Wrapper incluído).
+- Spring Web MVC, Spring Data MongoDB, Spring Security e validação.
+- Autenticação stateless com token JWT e senha armazenada com BCrypt.
+
+### Dados e configuração
+
+- MongoDB Atlas (MongoDB local também pode ser usado para desenvolvimento).
+- Configurações sensíveis via variáveis de ambiente; nenhum segredo deve ser versionado.
+
+## Arquitetura
+
+Aplicação monolítica organizada em camadas. O React consome uma API REST; os controllers recebem requisições, os serviços aplicam regras de matrícula, os repositórios acessam o MongoDB e um adaptador representa a integração com cobranças. Spring Security protege as rotas e associa permissões aos papéis.
+
+```mermaid
+flowchart LR
+  U[Aluno / Professor / Secretaria] --> FE[React + Vite]
+  FE -->|REST + JWT| API[API Spring Boot]
+  API --> SEC[Spring Security]
+  API --> SVC[Serviços de domínio]
+  SVC --> REP[Spring Data MongoDB]
+  REP --> DB[(MongoDB Atlas)]
+  SVC --> BILL[Porta de cobrança]
+```
+
+### Casos de uso
+
+```mermaid
+flowchart LR
+  aluno[Aluno] --> login((Entrar no sistema))
+  aluno --> verCurriculo((Consultar currículo))
+  aluno --> matricular((Escolher disciplinas))
+  aluno --> cancelar((Alterar ou cancelar escolhas))
+  professor[Professor] --> login
+  professor --> consultarTurma((Consultar alunos da turma))
+  secretaria[Secretaria] --> login
+  secretaria --> gerir((Gerenciar cursos, disciplinas e usuários))
+  secretaria --> abrir((Abrir período de matrícula))
+  secretaria --> fechar((Fechar período e processar turmas))
+  fechar --> cobrar((Notificar sistema de cobranças))
+```
+
+### Modelo de classes
+
+```mermaid
+classDiagram
+  class Usuario {
+    +String id
+    +String nome
+    +String email
+    +String senhaHash
+    +Papel papel
+  }
+  class Aluno {
+    +String matricula
+    +String cursoId
+  }
+  class Professor {
+    +String registro
+  }
+  class Secretaria
+  class Curso {
+    +String id
+    +String nome
+    +int creditos
+    +List~String~ disciplinas
+  }
+  class Disciplina {
+    +String id
+    +String codigo
+    +String nome
+    +int creditos
+    +int capacidade
+    +String professorId
+  }
+  class PeriodoMatricula {
+    +String id
+    +String semestre
+    +Instant inicio
+    +Instant fim
+    +StatusPeriodo status
+  }
+  class Inscricao {
+    +String id
+    +String alunoId
+    +String disciplinaId
+    +int ordem
+    +TipoOpcao tipo
+    +StatusInscricao status
+  }
+  Usuario <|-- Aluno
+  Usuario <|-- Professor
+  Usuario <|-- Secretaria
+  Curso "1" --> "*" Disciplina : compõe
+  Professor "1" --> "*" Disciplina : ministra
+  PeriodoMatricula "1" --> "*" Inscricao : recebe
+  Aluno "1" --> "*" Inscricao : solicita
+  Disciplina "1" --> "*" Inscricao : recebe
+```
+
+Regras detalhadas e histórias de usuário estão em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md). O diagrama de classes e decisões de modelagem estão em [`docs/modelo-de-classes.md`](docs/modelo-de-classes.md).
+
+## Instalação e execução
+
+### Pré-requisitos
+
+- JDK 25.
+- Node.js 20 ou superior e npm.
+- MongoDB Atlas ou uma instância local compatível.
+- Maven Wrapper do projeto (não é necessário instalar Maven globalmente).
+
+### Variáveis de ambiente
+
+Back-end (`backend/.env` não é carregado automaticamente; exporte as variáveis no terminal ou use sua configuração local da IDE):
+
+| Variável | Descrição | Exemplo local |
+|---|---|---|
+| `MONGODB_URI` | URI de conexão do MongoDB | `mongodb://localhost:27017/universidade_monstros` |
+| `JWT_SECRET` | Segredo de assinatura com pelo menos 32 caracteres | `troque-por-um-segredo-local-com-32-caracteres` |
+| `FRONTEND_ORIGIN` | Origem permitida pelo CORS | `http://localhost:5173` |
+
+Nunca publique credenciais reais do Atlas ou tokens no Git.
+
+### Banco de dados
+
+Crie um banco `universidade_monstros` no Atlas, permita a conexão do seu IP e configure `MONGODB_URI`. Os documentos são criados pelo Spring Data quando usados. Dados demonstrativos podem ser carregados pela interface de administração.
+
+### Inicialização
+
+Terminal 1 — API:
+
+```powershell
+cd backend
+./mvnw spring-boot:run
+```
+
+Terminal 2 — interface:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Abra `http://localhost:5173`. A API fica em `http://localhost:8080`.
+
+## Estrutura de pastas
+
+```text
+backend/       API Spring Boot, domínio e persistência MongoDB
+frontend/      aplicação React + Vite
+docs/          histórias, regras e diagramas do projeto
+```
+
+## Demonstração
+
+Em desenvolvimento. Capturas de tela serão adicionadas após a execução do protótipo.
+
+## Testes
+
+Os cenários essenciais estão descritos em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md). A suíte automatizada será acrescentada durante a implementação.
+
+## Documentação
+
+- [Histórias de usuário e regras de negócio](docs/requisitos-e-historias.md)
+- [Modelo de classes e decisões](docs/modelo-de-classes.md)
+- [Documentação oficial Spring Boot](https://docs.spring.io/spring-boot/)
+- [Documentação Spring Data MongoDB](https://docs.spring.io/spring-data/mongodb/reference/)
+- [React](https://react.dev/)
+- [Vite](https://vite.dev/)
+- [MongoDB Atlas](https://www.mongodb.com/docs/atlas/)
+
+## Autores e contribuição
+
+Projeto acadêmico desenvolvido por Mayra Santos para a disciplina DIAW. Contribuições devem manter atualizados os diagramas, as histórias e o código correspondente.
+
+## Licença
+
+Uso acadêmico. Marcas e personagens de *Monstros S.A.* pertencem aos seus respectivos titulares; a temática é uma homenagem estudantil sem afiliação comercial.
