@@ -10,7 +10,14 @@ const demo = [
 
 function Brand({ compact = false }) {
   return <div className={`brand ${compact ? 'brand-compact' : ''}`}>
-    <div className="brand-mark"><span>U</span><i /></div>
+    <div className="brand-mark">
+      <svg viewBox="0 0 160 110" role="img" aria-label="Monograma da Universidade Monstros">
+        <path d="M13 12H64L80 38 96 12H148V36H139L150 93H116L111 72 96 94H64L49 72 44 93H10L21 36H13Z" fill="#1489c0" stroke="#0877ad" strokeWidth="9" strokeLinejoin="miter" />
+        <path d="M13 12H64L80 38 96 12H148V36H139L150 93H116L111 72 96 94H64L49 72 44 93H10L21 36H13Z" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinejoin="miter" />
+        <path d="M45 55C57 39 69 34 80 34S103 39 115 55C103 71 91 76 80 76S57 71 45 55Z" fill="#fff" />
+        <circle cx="80" cy="55" r="12.5" fill="#111820" />
+      </svg>
+    </div>
     {!compact && <div><strong>UNIVERSIDADE</strong><small>MONSTROS</small></div>}
   </div>
 }
