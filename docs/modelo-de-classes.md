@@ -21,6 +21,8 @@ O diagrama Mermaid do README apresenta as entidades principais e suas associaç�
 - `CobrancaGateway`: porta substituível para comunicar disciplinas confirmadas.
 - `ConsultaTurmaService`: restringe a consulta de alunos ao professor responsável.
 
+Cada documento `Disciplina` guarda `cursoId` e `professorId`; `Curso.disciplinasIds` mantém a lista das disciplinas vinculadas. O cadastro da secretaria atualiza os dois lados dessa associação.
+
 ## Persistência
 
 As entidades são documentos MongoDB com identificadores próprios. As referências entre documentos são guardadas por ID para manter cada agregado independente e evitar carregar grafos desnecessários. A validação de capacidade acontece na camada de serviço; para concorrência real em produção, a inclusão deverá ser protegida por operação atômica ou transação compatível com o cluster.

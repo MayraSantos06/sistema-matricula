@@ -1,0 +1,250 @@
+import { useEffect, useMemo, useState } from 'react'
+import { request } from './api.js'
+
+const SEMESTRE = '2026.2'
+const demo = [
+  { email: 'mike@monstros.edu', senha: 'mike2026', papel: 'Aluno' },
+  { email: 'sulley@monstros.edu', senha: 'sulley2026', papel: 'Professor' },
+  { email: 'secretaria@monstros.edu', senha: 'roz2026', papel: 'Secretaria' },
+]
+
+function Brand({ compact = false }) {
+  return <div className={`brand ${compact ? 'brand-compact' : ''}`}>
+    <div className="brand-mark"><span>U</span><i /></div>
+    {!compact && <div><strong>UNIVERSIDADE</strong><small>MONSTROS</small></div>}
+  </div>
+}
+
+function Login({ onLogin }) {
+  const [email, setEmail] = useState('mike@monstros.edu')
+  const [senha, setSenha] = useState('mike2026')
+  const [erro, setErro] = useState('')
+  const [carregando, setCarregando] = useState(false)
+  async function entrar(event) {
+    event.preventDefault(); setErro(''); setCarregando(true)
+    try { onLogin(await request('/auth/login', { method: 'POST', body: JSON.stringify({ email, senha }) })) }
+    catch (error) { setErro(error.message) }
+    finally { setCarregando(false) }
+  }
+  return <main className="login-shell">
+    <div className="login-decoration deco-one" /><div className="login-decoration deco-two" />
+    <section className="login-card">
+      <div className="login-brand"><Brand /></div>
+      <div className="eyebrow"><span className="status-dot" /> PORTAL ACADÊMICO · 2026.2</div>
+      <h1>Seu próximo<br /><em>grande susto</em><br />começa aqui.</h1>
+      <p className="login-intro">Entre no portal e prepare seu próximo semestre na Universidade Monstros.</p>
+      <form onSubmit={entrar} className="login-form">
+        <label>E-mail institucional<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="voce@monstros.edu" required /></label>
+        <label>Senha<input type="password" value={senha} onChange={e => setSenha(e.target.value)} placeholder="Sua senha" required /></label>
+        {erro && <div className="alert alert-error">{erro}</div>}
+        <button className="button button-primary button-wide" disabled={carregando}>{carregando ? 'Abrindo as portas…' : 'Entrar no portal'} <span>↗</span></button>
+      </form>
+      <div className="demo-box">
+        <div className="demo-heading"><span>◈</span><strong>Contas para demonstração</strong></div>
+        <div className="demo-pills">{demo.map(item => <button key={item.papel} onClick={() => { setEmail(item.email); setSenha(item.senha) }}>{item.papel}</button>)}</div>
+        <small>Ative <code>DEMO_MODE=true</code> na API para criar essas contas.</small>
+      </div>
+    </section>
+    <aside className="login-aside">
+      <div className="moon" /><div className="monster-orbit orbit-a" /><div className="monster-orbit orbit-b" />
+      <div className="hero-art" aria-hidden="true"><div className="monster-horn horn-left" /><div className="monster-horn horn-right" /><div className="monster-body"><div className="monster-eye eye-left"><i /></div><div className="monster-eye eye-right"><i /></div><div className="monster-smile" /></div><div className="monster-foot foot-left" /><div className="monster-foot foot-right" /><div className="spark spark-a">✦</div><div className="spark spark-b">✧</div></div>
+      <div className="aside-copy"><span>UMA UNIVERSIDADE</span><h2>fora do<br />comum.</h2><p>Descubra suas disciplinas, encontre sua turma e faça parte de algo monstruoso.</p></div>
+      <div className="aside-footer"><span>MONSTROS UNIDOS, CAMPUS CENTRAL</span><span>DESDE 1961</span></div>
+    </aside>
+  </main>
+}
+
+function App() {
+  const [session, setSession] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('um-session')) } catch { return null }
+  })
+  const [page, setPage] = useState('Visão geral')
+  const [toast, setToast] = useState('')
+  function login(data) { localStorage.setItem('um-session', JSON.stringify(data)); setSession(data) }
+  function logout() { localStorage.removeItem('um-session'); setSession(null) }
+  function notify(message) { setToast(message); window.setTimeout(() => setToast(''), 3600) }
+  if (!session) return <Login onLogin={login} />
+  return <Workspace session={session} page={page} setPage={setPage} logout={logout} notify={notify} toast={toast} />
+}
+
+function Workspace({ session, page, setPage, logout, notify, toast }) {
+  const [period, setPeriod] = useState(null)
+  const [error, setError] = useState('')
+  const role = session.papel
+  useEffect(() => { request('/periodos/atual', { token: session.token }).then(setPeriod).catch(() => setPeriod({ semestre: SEMESTRE, status: 'RASCUNHO' })) }, [session.token])
+  const nav = role === 'ALUNO' ? ['Visão geral', 'Disciplinas', 'Minhas opções'] : role === 'PROFESSOR' ? ['Visão geral', 'Minhas turmas'] : ['Visão geral', 'Cursos e disciplinas', 'Pessoas', 'Períodos']
+  const initials = session.nome.split(' ').map(word => word[0]).slice(0, 2).join('')
+  return <div className="app-shell">
+    <aside className="sidebar">
+      <Brand />
+      <div className="campus-tag"><span>●</span> CAMPUS CENTRAL</div>
+      <div className="nav-label">MENU PRINCIPAL</div>
+      <nav>{nav.map((item, i) => <button key={item} className={`nav-item ${page === item ? 'active' : ''}`} onClick={() => { setPage(item); setError('') }}><span className="nav-icon">{['◫', '▦', '⌑', '◎'][i % 4]}</span>{item}{page === item && <i />}</button>)}</nav>
+      <div className="sidebar-bottom"><div className="semester-mini"><span className="status-dot" /><div><small>SEMESTRE ATIVO</small><strong>{period?.semestre || SEMESTRE}</strong></div><span className="semester-arrow">⌄</span></div><button className="help-link" onClick={() => notify('Procure a secretaria acadêmica no Bloco F.')}>ⓘ <span>Central de ajuda</span></button><div className="profile"><div className="avatar">{initials}</div><div className="profile-copy"><strong>{session.nome}</strong><small>{roleLabel(role)}</small></div><button className="logout-button" title="Sair" onClick={logout}>↪</button></div></div>
+    </aside>
+    <main className="main-area">
+      <header className="topbar"><div className="breadcrumb">Portal <span>/</span> {page}</div><div className="top-actions"><div className="semester-pill"><span className="status-dot" /> {period?.semestre || SEMESTRE} <span className="chevron">⌄</span></div><button className="icon-button" title="Notificações" onClick={() => notify('Você está em dia. Nenhum novo aviso!')}>♧<i /></button></div></header>
+      <div className="content-wrap">
+        {error && <div className="alert alert-error">{error}</div>}
+        {role === 'ALUNO' && <StudentView page={page} session={session} period={period} notify={notify} setError={setError} />}
+        {role === 'PROFESSOR' && <ProfessorView page={page} session={session} notify={notify} setError={setError} />}
+        {role === 'SECRETARIA' && <SecretaryView page={page} session={session} notify={notify} setError={setError} />}
+      </div>
+      <footer className="page-footer"><span>© 2026 Universidade Monstros</span><span>FEITO COM <b>♥</b> NO CAMPUS CENTRAL</span></footer>
+    </main>
+    {toast && <div className="toast"><span>✦</span>{toast}</div>}
+  </div>
+}
+
+function roleLabel(role) { return ({ ALUNO: 'Estudante · Eng. de Sustos', PROFESSOR: 'Corpo docente', SECRETARIA: 'Secretaria acadêmica' })[role] }
+
+function StudentView({ page, session, period, notify, setError }) {
+  const [classes, setClasses] = useState([])
+  const [selected, setSelected] = useState([])
+  const [alternatives, setAlternatives] = useState([])
+  const [saved, setSaved] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const open = period?.status === 'ABERTO'
+  async function refresh() {
+    setLoading(true); setError('')
+    try {
+      const [list, mine] = await Promise.all([
+        request(`/disciplinas?semestre=${SEMESTRE}`, { token: session.token }),
+        request(`/matriculas/minhas?semestre=${SEMESTRE}`, { token: session.token }).catch(() => []),
+      ])
+      setClasses(list)
+      setSelected(mine.filter(item => item.tipo === 'PRIMEIRA_OPCAO').sort((a, b) => a.ordem - b.ordem).map(item => item.disciplinaId))
+      setAlternatives(mine.filter(item => item.tipo === 'ALTERNATIVA').sort((a, b) => a.ordem - b.ordem).map(item => item.disciplinaId))
+      setSaved(mine.length > 0)
+    } catch (e) { setError(e.message) } finally { setLoading(false) }
+  }
+  useEffect(() => { refresh() }, [session.token])
+  const chosen = useMemo(() => new Set([...selected, ...alternatives]), [selected, alternatives])
+  function toggle(id, type) {
+    const list = type === 'main' ? selected : alternatives
+    const setter = type === 'main' ? setSelected : setAlternatives
+    if (list.includes(id)) setter(list.filter(value => value !== id))
+    else if (chosen.has(id)) return
+    else if (list.length < (type === 'main' ? 4 : 2)) setter([...list, id])
+    else notify(type === 'main' ? 'Você já escolheu quatro primeiras opções.' : 'Você pode escolher até duas alternativas.')
+  }
+  async function save() {
+    setError('')
+    try {
+      await request(`/matriculas/minhas?semestre=${SEMESTRE}`, { token: session.token, method: 'PUT', body: JSON.stringify({ primeirasOpcoes: selected, alternativas }) })
+      setSaved(true); notify('Suas opções foram salvas com sucesso!'); refresh()
+    } catch (e) { setError(e.message) }
+  }
+  async function cancel() {
+    setError('')
+    try { await request(`/matriculas/minhas?semestre=${SEMESTRE}`, { token: session.token, method: 'DELETE' }); setSelected([]); setAlternatives([]); setSaved(false); notify('Suas opções foram canceladas.') }
+    catch (e) { setError(e.message) }
+  }
+  const selectedCourses = classes.filter(course => chosen.has(course.id))
+  const enrolled = selectedCourses.filter(course => selected.includes(course.id)).length
+  if (loading) return <div className="loading-state">Abrindo as portas do campus…</div>
+  return <>
+    <div className="welcome-row"><div><div className="eyebrow">SEXTA-FEIRA, 27 DE NOVEMBRO DE 2026 <span>✦</span></div><h1>{page === 'Minhas opções' ? 'Suas escolhas, ' : 'Olá, '}{session.nome.split(' ')[0]}<span className="heading-dot">.</span></h1><p>Um novo semestre está chegando. Vamos preparar tudo?</p></div><div className="welcome-badge"><span>✦</span><div><small>STATUS DA MATRÍCULA</small><strong>{saved ? 'Opções enviadas' : 'Aguardando escolhas'}</strong></div></div></div>
+    <div className="student-banner"><div className="banner-pattern">✦ <span>✧</span> ✦</div><div className="banner-content"><span className="banner-kicker">SEMESTRE 2026.2 · MATRÍCULAS</span><h2>Seu semestre. Suas escolhas.</h2><p>Escolha quatro disciplinas principais e, se quiser, até duas alternativas.</p><button className="button button-light" onClick={() => document.getElementById('disciplinas')?.scrollIntoView({ behavior: 'smooth' })}>Explorar disciplinas <span>↓</span></button></div><div className="banner-character"><div className="mini-eye eye-one"><i /></div><div className="mini-eye eye-two"><i /></div><div className="mini-grin" /></div><div className="banner-sticker">MATRÍCULAS<br /><b>ABERTAS</b></div></div>
+    <div className="stats-grid"><Stat icon="▦" label="DISCIPLINAS ESCOLHIDAS" value={`${selected.length} / 4`} foot="primeiras opções" accent="mint" /><Stat icon="◷" label="ALTERNATIVAS" value={`${alternatives.length} / 2`} foot="opções extras" accent="lavender" /><Stat icon="▤" label="CRÉDITOS PREVISTOS" value={selectedCourses.reduce((sum, c) => sum + c.creditos, 0)} foot="créditos principais" accent="peach" /><Stat icon="◉" label="STATUS DO PERÍODO" value={open ? 'Aberto' : 'Fechado'} foot={open && period?.fim ? `até ${new Date(period.fim).toLocaleDateString('pt-BR')}` : open ? 'consulte o calendário' : 'consulte a secretaria'} accent="yellow" />
+    </div>
+    <section className="section-block" id="disciplinas"><div className="section-head"><div><div className="eyebrow">MONSTERS UNIVERSITY · 2026.2</div><h2>Disciplinas em destaque</h2><p>Monte sua grade para o próximo semestre.</p></div><span className={`period-label ${open ? '' : 'closed'}`}><i /> {open ? 'Período aberto' : 'Período fechado'}</span></div>
+      {classes.length === 0 ? <div className="empty-state">Nenhuma disciplina disponível. Peça à secretaria para cadastrar a oferta.</div> : <div className="course-grid" id="disciplinas-list">{classes.map((course, index) => <CourseCard key={course.id} course={course} index={index} selected={selected.includes(course.id)} alternative={alternatives.includes(course.id)} disabled={!open} onSelect={() => toggle(course.id, 'main')} onAlternative={() => toggle(course.id, 'alt')} />)}</div>}
+    </section>
+    <div className="bottom-action"><div><strong>{selected.length}/4 primeiras opções <span>·</span> {alternatives.length}/2 alternativas</strong><small>{selected.length === 4 ? 'Pronto! Revise suas opções antes de enviar.' : `Faltam ${Math.max(0, 4 - selected.length)} escolhas principais.`}</small></div><div className="action-buttons"><button className="button button-quiet" disabled={!saved || !open} onClick={cancel}>Cancelar opções</button><button className="button button-primary" disabled={!open || selected.length !== 4} onClick={save}>{saved ? 'Atualizar escolhas' : 'Salvar minhas escolhas'} <span>↗</span></button></div></div>
+  </>
+}
+
+function Stat({ icon, label, value, foot, accent }) { return <div className="stat-card"><span className={`stat-icon ${accent}`}>{icon}</span><div className="stat-label">{label}</div><div className="stat-value">{value}</div><div className="stat-foot">{foot}</div></div> }
+
+function CourseCard({ course, index, selected, alternative, disabled, onSelect, onAlternative }) {
+  const colors = ['mint', 'peach', 'lavender', 'yellow']
+  const art = ['◉', '⌘', '✦', '◈', '✺', '✧'][index % 6]
+  return <article className={`course-card ${selected ? 'course-selected' : ''}`}>
+    <div className={`course-art ${colors[index % colors.length]}`}><span className="course-art-shape">{art}</span><span className="course-code">{course.codigo}</span></div>
+    <div className="course-body"><div className="course-meta"><span>{course.creditos} CRÉDITOS</span><span className="seat-count"><i /> {Math.max(0, course.capacidade - course.inscritos)} vagas</span></div><h3>{course.nome}</h3><p>{course.descricao || 'Uma nova aventura espera por você neste semestre.'}</p><div className="course-teacher">◉ <span>Docente da Universidade Monstros</span></div>
+      <div className="course-actions"><button className={`select-course ${selected ? 'chosen' : ''}`} disabled={disabled || alternative} onClick={onSelect}>{selected ? '✓ Primeira opção' : '＋ Escolher disciplina'}</button><button className={`alt-course ${alternative ? 'chosen-alt' : ''}`} disabled={disabled || selected} onClick={onAlternative}>{alternative ? '✓ Alternativa' : '＋ Alternativa'}</button></div>
+    </div>
+  </article>
+}
+
+function ProfessorView({ page, session, notify, setError }) {
+  const [classes, setClasses] = useState([])
+  const [current, setCurrent] = useState(null)
+  const [students, setStudents] = useState([])
+  async function load() { try { setClasses(await request('/professor/disciplinas', { token: session.token })) } catch (e) { setError(e.message) } }
+  useEffect(() => { load() }, [session.token])
+  async function roster(course) { setCurrent(course); setError(''); try { setStudents(await request(`/professor/disciplinas/${course.id}/alunos`, { token: session.token })) } catch (e) { setError(e.message) } }
+  return <><div className="welcome-row"><div><div className="eyebrow">CORPO DOCENTE · CAMPUS CENTRAL</div><h1>Bom dia, {session.nome.split(' ')[0]}<span className="heading-dot">.</span></h1><p>Acompanhe suas turmas e conheça seus próximos alunos.</p></div><div className="welcome-badge"><span>◉</span><div><small>SUAS TURMAS</small><strong>{classes.length} disciplinas</strong></div></div></div>
+    <div className="student-banner faculty-banner"><div className="banner-content"><span className="banner-kicker">ÁREA DO PROFESSOR</span><h2>O conhecimento é<br />um superpoder.</h2><p>Suas turmas de 2026.2 estão a um clique.</p></div><div className="banner-character faculty-character"><div className="mini-eye eye-one"><i /></div><div className="mini-eye eye-two"><i /></div><div className="mini-grin" /></div></div>
+    <section className="section-block"><div className="section-head"><div><div className="eyebrow">ENSINO · 2026.2</div><h2>{current ? `Alunos · ${current.nome}` : 'Minhas disciplinas'}</h2><p>{current ? `${students.length} estudantes nesta turma` : 'Selecione uma disciplina para consultar a turma.'}</p></div>{current && <button className="button button-quiet" onClick={() => setCurrent(null)}>← Voltar às turmas</button>}</div>
+      {current ? <div className="table-card"><div className="table-row table-header"><span>ALUNO</span><span>MATRÍCULA</span><span>STATUS</span></div>{students.length ? students.map(s => <div className="table-row" key={s.id}><span className="person-cell"><span className="avatar avatar-small">{s.nome.split(' ').map(p => p[0]).slice(0, 2).join('')}</span>{s.nome}</span><span>{s.matricula || '—'}</span><span className="tag-confirmed">Matriculado</span></div>) : <div className="empty-state">A lista da turma será disponibilizada após o fechamento das matrículas.</div>}</div> : <div className="course-grid">{classes.map((course, i) => <button className="faculty-course" key={course.id} onClick={() => roster(course)}><span className={`faculty-icon ${['mint', 'peach', 'lavender'][i % 3]}`}>✦</span><span><small>{course.codigo} · {course.creditos} CRÉDITOS</small><strong>{course.nome}</strong><em>Ver lista de alunos ↗</em></span><b>→</b></button>)}{!classes.length && <div className="empty-state">Nenhuma disciplina vinculada ao seu usuário.</div>}</div>}
+    </section></>
+}
+
+function SecretaryView({ page, session, notify, setError }) {
+  const [people, setPeople] = useState([])
+  const [classes, setClasses] = useState([])
+  const [courses, setCourses] = useState([])
+  const [period, setPeriod] = useState(null)
+  const [formOpen, setFormOpen] = useState(false)
+  async function load() {
+    try {
+      const [p, d, c, active] = await Promise.all([
+        request('/secretaria/usuarios', { token: session.token }), request('/secretaria/disciplinas', { token: session.token }),
+        request('/secretaria/cursos', { token: session.token }), request('/periodos/atual', { token: session.token }).catch(() => null),
+      ]); setPeople(p); setClasses(d); setCourses(c); setPeriod(active)
+    } catch (e) { setError(e.message) }
+  }
+  useEffect(() => { load() }, [session.token])
+  async function closePeriod() {
+    if (!period) return
+    setError('')
+    try { const result = await request(`/secretaria/periodos/${period.semestre}/encerrar`, { token: session.token, method: 'POST' }); notify(`Semestre encerrado. ${result.inscricoesConfirmadas} matrículas confirmadas; ${result.disciplinasCanceladas} disciplinas canceladas.`); load() }
+    catch (e) { setError(e.message) }
+  }
+  async function saveRecord(event) {
+    event.preventDefault(); setError('')
+    const form = new FormData(event.currentTarget)
+    let endpoint = ''; let payload = {}
+    if (page === 'Pessoas') {
+      endpoint = '/secretaria/usuarios'
+      payload = { nome: form.get('nome'), email: form.get('email'), senha: form.get('senha'), papel: form.get('papel'), identificadorAcademico: form.get('identificadorAcademico'), cursoId: form.get('cursoId') || null }
+    } else if (page === 'Cursos e disciplinas') {
+      if (form.get('registro') === 'disciplina') {
+        endpoint = '/secretaria/disciplinas'
+        payload = { semestre: form.get('semestre'), codigo: form.get('codigo'), nome: form.get('nome'), descricao: form.get('descricao'), creditos: Number(form.get('creditos')), professorId: form.get('professorId'), cursoId: form.get('cursoId') }
+      } else {
+        endpoint = '/secretaria/cursos'
+        payload = { nome: form.get('nomeCurso'), creditos: Number(form.get('creditosCurso')), disciplinasIds: [] }
+      }
+    } else {
+      endpoint = '/secretaria/periodos'
+      payload = { semestre: form.get('semestre'), inicio: new Date(form.get('inicio')).toISOString(), fim: new Date(form.get('fim')).toISOString() }
+    }
+    try {
+      await request(endpoint, { token: session.token, method: 'POST', body: JSON.stringify(payload) })
+      setFormOpen(false); notify('Cadastro realizado com sucesso.'); load()
+    } catch (e) { setError(e.message) }
+  }
+  return <><div className="welcome-row"><div><div className="eyebrow">SECRETARIA ACADÊMICA · CAMPUS CENTRAL</div><h1>Bom dia, {session.nome}<span className="heading-dot">.</span></h1><p>O campus está organizado. Veja o que precisa da sua atenção.</p></div><div className="welcome-badge"><span>✦</span><div><small>SEMESTRE EM GESTÃO</small><strong>{period?.semestre || SEMESTRE}</strong></div></div></div>
+    <div className="secretary-banner"><div><span className="banner-kicker">PAINEL DA SECRETARIA</span><h2>O campus em<br />boas mãos.</h2><p>Gerencie a vida acadêmica da Universidade Monstros.</p></div><div className="office-seal">UM<br /><span>✦</span></div></div>
+    <div className="stats-grid"><Stat icon="♙" label="PESSOAS" value={people.length} foot="alunos e equipe" accent="mint" /><Stat icon="▦" label="DISCIPLINAS" value={classes.length} foot="em todos os semestres" accent="lavender" /><Stat icon="▤" label="CURSOS" value={courses.length} foot="currículos cadastrados" accent="peach" /><Stat icon="◷" label="PERÍODO" value={period ? 'Aberto' : 'Fechado'} foot={period?.semestre || 'nenhum ativo'} accent="yellow" /></div>
+    {page === 'Visão geral' || page === 'Períodos' ? <section className="section-block"><div className="section-head"><div><div className="eyebrow">OPERAÇÃO SEMESTRAL</div><h2>Período de matrícula</h2><p>Confira o período ativo e finalize a formação das turmas.</p></div>{!period && <button className="button button-quiet" onClick={() => setFormOpen(true)}>＋ Abrir período</button>}</div><div className="period-admin"><div className="period-seal">◷</div><div className="period-info"><span className={`period-label ${period ? '' : 'closed'}`}><i /> {period ? 'Inscrições abertas' : 'Nenhum período aberto'}</span><h3>{period?.semestre || 'Configure um período'}</h3><p>{period ? `De ${new Date(period.inicio).toLocaleDateString('pt-BR')} até ${new Date(period.fim).toLocaleDateString('pt-BR')}` : 'Cadastre as datas para iniciar as matrículas.'}</p></div><button className="button button-primary" disabled={!period} onClick={closePeriod}>Encerrar matrículas <span>↗</span></button></div></section> : null}
+    {page === 'Pessoas' ? <section className="section-block"><div className="section-head"><div><div className="eyebrow">COMUNIDADE DO CAMPUS</div><h2>Pessoas cadastradas</h2><p>{people.length} contas com acesso ao portal.</p></div><button className="button button-primary" onClick={() => setFormOpen(true)}>＋ Cadastrar pessoa</button></div><div className="table-card"><div className="table-row table-header"><span>NOME</span><span>E-MAIL</span><span>PERFIL</span></div>{people.map(p => <div className="table-row" key={p.id}><span className="person-cell"><span className="avatar avatar-small">{p.nome.split(' ').map(x => x[0]).slice(0, 2).join('')}</span>{p.nome}</span><span>{p.email}</span><span className="tag-confirmed">{roleName(p.papel)}</span></div>)}</div></section> : null}
+    {page === 'Cursos e disciplinas' ? <section className="section-block"><div className="section-head"><div><div className="eyebrow">CURRÍCULO ACADÊMICO</div><h2>Oferta de disciplinas</h2><p>{classes.length} disciplinas em {courses.length} cursos.</p></div><button className="button button-primary" onClick={() => setFormOpen(true)}>＋ Novo cadastro</button></div><div className="table-card"><div className="table-row table-header"><span>CÓDIGO</span><span>DISCIPLINA</span><span>SEMESTRE</span></div>{classes.map(c => <div className="table-row" key={c.id}><span className="code-pill">{c.codigo}</span><span>{c.nome}</span><span>{c.semestre}</span></div>)}</div></section> : null}
+    <div className="secretary-note"><span>✦</span><p><strong>Lembrete do sistema</strong> — disciplinas com menos de três inscritos serão canceladas no encerramento do período. A cobrança é notificada após a confirmação.</p></div>
+    {formOpen && <div className="modal-backdrop" onClick={() => setFormOpen(false)}><form className="manage-modal" onSubmit={saveRecord} onClick={event => event.stopPropagation()}>
+      <button type="button" className="modal-close" onClick={() => setFormOpen(false)}>×</button>
+      <div className="eyebrow">SECRETARIA ACADÊMICA · NOVO REGISTRO</div>
+      <h2>{page === 'Pessoas' ? 'Cadastrar pessoa' : page === 'Períodos' || !period ? 'Abrir período' : 'Adicionar ao currículo'}</h2>
+      {page === 'Pessoas' && <><label>Nome completo<input name="nome" required /></label><label>E-mail institucional<input name="email" type="email" required /></label><label>Senha inicial<input name="senha" type="password" minLength="8" required /></label><label>Perfil<select name="papel" defaultValue="ALUNO"><option value="ALUNO">Aluno</option><option value="PROFESSOR">Professor</option><option value="SECRETARIA">Secretaria</option></select></label><label>Matrícula ou registro<input name="identificadorAcademico" /></label></>}
+      {page === 'Cursos e disciplinas' && <><label>Tipo de cadastro<select name="registro" defaultValue="disciplina" onChange={event => { const course = document.querySelector('.course-fields'); const subject = document.querySelector('.subject-fields'); const isCourse = event.target.value === 'curso'; if (course && subject) { course.hidden = !isCourse; subject.hidden = isCourse; course.querySelectorAll('input').forEach(input => { input.disabled = !isCourse }); subject.querySelectorAll('input,select').forEach(input => { input.disabled = isCourse }) } }}><option value="disciplina">Disciplina</option><option value="curso">Curso</option></select></label><div className="subject-fields"><label>Semestre<input name="semestre" defaultValue={SEMESTRE} required /></label><label>Código<input name="codigo" placeholder="MON107" required /></label><label>Nome da disciplina<input name="nome" required /></label><label>Descrição<input name="descricao" /></label><label>Créditos<input name="creditos" type="number" min="1" defaultValue="3" required /></label><label>Professor<select name="professorId" required defaultValue=""><option value="" disabled>Selecione</option>{people.filter(person => person.papel === 'PROFESSOR').map(person => <option key={person.id} value={person.id}>{person.nome}</option>)}</select></label><label>Curso<select name="cursoId" required defaultValue=""><option value="" disabled>Selecione</option>{courses.map(course => <option key={course.id} value={course.id}>{course.nome}</option>)}</select></label></div><div className="course-fields" hidden><label>Nome do curso<input name="nomeCurso" required disabled /></label><label>Créditos totais<input name="creditosCurso" type="number" min="1" defaultValue="120" required disabled /></label></div></>}
+      {(page === 'Períodos' || !period) && <><label>Identificador do semestre<input name="semestre" defaultValue="2027.1" required /></label><label>Início<input name="inicio" type="datetime-local" required /></label><label>Fim<input name="fim" type="datetime-local" required /></label></>}
+      <button className="button button-primary button-wide" type="submit">Salvar cadastro <span>↗</span></button>
+    </form></div>}
+  </>
+}
+function roleName(role) { return ({ ALUNO: 'Aluno', PROFESSOR: 'Professor', SECRETARIA: 'Secretaria' })[role] || role }
+
+export default App

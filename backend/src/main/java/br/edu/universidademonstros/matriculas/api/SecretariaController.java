@@ -51,7 +51,11 @@ public class SecretariaController {
     public Disciplina criarDisciplina(@Valid @RequestBody DisciplinaCriacaoRequisicao req) {
         Usuario professor = usuarios.findById(req.professorId()).orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Professor não encontrado."));
         if (professor.getPapel() != Papel.PROFESSOR) throw new ErroDeDominio(HttpStatus.BAD_REQUEST, "O usuário indicado não é professor.");
-        return disciplinas.save(new Disciplina(req.semestre(), req.codigo(), req.nome(), req.descricao(), req.creditos(), req.professorId()));
+        Curso curso = cursos.findById(req.cursoId()).orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Curso não encontrado."));
+        Disciplina disciplina = disciplinas.save(new Disciplina(req.semestre(), req.codigo(), req.nome(), req.descricao(), req.creditos(), req.professorId(), req.cursoId()));
+        curso.adicionarDisciplina(disciplina.getId());
+        cursos.save(curso);
+        return disciplina;
     }
     @PostMapping("/periodos") @ResponseStatus(HttpStatus.CREATED)
     public PeriodoMatricula abrirPeriodo(@Valid @RequestBody PeriodoCriacaoRequisicao req) {

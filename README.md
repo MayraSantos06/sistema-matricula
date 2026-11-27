@@ -42,6 +42,8 @@ O tema é lúdico; as regras de negócio são as do enunciado: quatro disciplina
 - Notificação do sistema de cobranças após confirmação das matrículas.
 - Administração de cursos, disciplinas, usuários e períodos pela secretaria.
 
+O adaptador de cobrança deste protótipo registra a notificação no log da API. Para conectar um sistema externo real, substitua a implementação de `CobrancaGateway` pelo cliente fornecido por esse sistema.
+
 ## Tecnologias utilizadas
 
 ### Front-end
@@ -125,6 +127,7 @@ classDiagram
     +int creditos
     +int capacidade
     +String professorId
+    +String cursoId
   }
   class PeriodoMatricula {
     +String id
@@ -151,7 +154,7 @@ classDiagram
   Disciplina "1" --> "*" Inscricao : recebe
 ```
 
-Regras detalhadas e histórias de usuário estão em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md). O diagrama de classes e decisões de modelagem estão em [`docs/modelo-de-classes.md`](docs/modelo-de-classes.md).
+Regras detalhadas e histórias de usuário estão em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md). O diagrama de classes e decisões de modelagem estão em [`docs/modelo-de-classes.md`](docs/modelo-de-classes.md). As rotas e os exemplos de requisição estão em [`docs/api.md`](docs/api.md).
 
 ## Instalação e execução
 
@@ -180,11 +183,29 @@ Crie um banco `universidade_monstros` no Atlas, permita a conexão do seu IP e c
 
 ### Inicialização
 
+Para habilitar contas e dados demonstrativos, defina `DEMO_MODE=true` no terminal da API. O modo demo cria:
+
+No PowerShell, antes de iniciar a API:
+
+```powershell
+$env:DEMO_MODE = "true"
+$env:MONGODB_URI = "mongodb://localhost:27017/universidade_monstros"
+$env:JWT_SECRET = "use-um-segredo-local-com-pelo-menos-32-caracteres"
+```
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| Aluno (Mike) | `mike@monstros.edu` | `mike2026` |
+| Professor (Sulley) | `sulley@monstros.edu` | `sulley2026` |
+| Secretaria (Roz) | `secretaria@monstros.edu` | `roz2026` |
+
+Essas credenciais são apenas para desenvolvimento local. Não habilite o modo demo em produção.
+
 Terminal 1 — API:
 
 ```powershell
 cd backend
-./mvnw spring-boot:run
+..\mvnw.cmd spring-boot:run
 ```
 
 Terminal 2 — interface:

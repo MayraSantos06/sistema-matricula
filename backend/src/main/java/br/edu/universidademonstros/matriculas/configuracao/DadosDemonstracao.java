@@ -20,16 +20,18 @@ public class DadosDemonstracao {
             if (!habilitado || usuarios.count() > 0) return;
             Usuario secretaria = usuarios.save(new Usuario("Roz", "secretaria@monstros.edu", codificador.encode("roz2026"), Papel.SECRETARIA, "SEC-001", null));
             Usuario professor = usuarios.save(new Usuario("Sulley", "sulley@monstros.edu", codificador.encode("sulley2026"), Papel.PROFESSOR, "PROF-001", null));
-            usuarios.save(new Usuario("Mike Wazowski", "mike@monstros.edu", codificador.encode("mike2026"), Papel.ALUNO, "ALU-2026-001", ""));
+            Curso curso = cursos.save(new Curso("Engenharia de Sustos", 120, List.of()));
+            usuarios.save(new Usuario("Mike Wazowski", "mike@monstros.edu", codificador.encode("mike2026"), Papel.ALUNO, "ALU-2026-001", curso.getId()));
             List<Disciplina> oferta = List.of(
-                    new Disciplina("2026.2", "MON101", "Técnicas de Sustos", "Fundamentos de performance e presença de palco.", 4, professor.getId()),
-                    new Disciplina("2026.2", "MON102", "Portas e Dimensões", "Prática de acesso seguro ao mundo humano.", 4, professor.getId()),
-                    new Disciplina("2026.2", "MON103", "Engenharia do Grito", "Medição e projeto de sistemas de susto.", 3, professor.getId()),
-                    new Disciplina("2026.2", "MON104", "Ética no Mundo Humano", "Comunicação responsável entre espécies.", 3, professor.getId()),
-                    new Disciplina("2026.2", "MON105", "Energia e Risadas", "Novas fontes de energia para a cidade.", 4, professor.getId()),
-                    new Disciplina("2026.2", "MON106", "Criaturas e Cultura", "História e convivência no campus.", 2, professor.getId()));
+                    new Disciplina("2026.2", "MON101", "Técnicas de Sustos", "Fundamentos de performance e presença de palco.", 4, professor.getId(), curso.getId()),
+                    new Disciplina("2026.2", "MON102", "Portas e Dimensões", "Prática de acesso seguro ao mundo humano.", 4, professor.getId(), curso.getId()),
+                    new Disciplina("2026.2", "MON103", "Engenharia do Grito", "Medição e projeto de sistemas de susto.", 3, professor.getId(), curso.getId()),
+                    new Disciplina("2026.2", "MON104", "Ética no Mundo Humano", "Comunicação responsável entre espécies.", 3, professor.getId(), curso.getId()),
+                    new Disciplina("2026.2", "MON105", "Energia e Risadas", "Novas fontes de energia para a cidade.", 4, professor.getId(), curso.getId()),
+                    new Disciplina("2026.2", "MON106", "Criaturas e Cultura", "História e convivência no campus.", 2, professor.getId(), curso.getId()));
             List<Disciplina> salvas = disciplinas.saveAll(oferta);
-            cursos.save(new Curso("Engenharia de Sustos", 120, salvas.stream().map(Disciplina::getId).toList()));
+            salvas.forEach(d -> curso.adicionarDisciplina(d.getId()));
+            cursos.save(curso);
             Instant agora = Instant.now();
             periodos.save(new PeriodoMatricula("2026.2", agora.minus(30, ChronoUnit.DAYS), agora.plus(30, ChronoUnit.DAYS), StatusPeriodo.ABERTO));
         };

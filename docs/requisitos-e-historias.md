@@ -49,6 +49,7 @@
 | RN08 | A cobrança é notificada apenas para disciplinas confirmadas, após o fechamento. |
 | RN09 | Senhas são armazenadas como hash BCrypt; nunca em texto puro. |
 | RN10 | As quatro primeiras opções não podem repetir disciplinas; as alternativas também não podem duplicá-las. |
+| RN11 | No fechamento, alternativas podem ocupar vagas de primeiras opções não atendidas, respeitando mínimo e capacidade; alternativas não usadas não são cobradas. |
 
 ## Critérios de aceite essenciais
 

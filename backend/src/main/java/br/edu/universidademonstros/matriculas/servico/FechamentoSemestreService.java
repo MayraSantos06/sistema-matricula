@@ -81,13 +81,13 @@ public class FechamentoSemestreService {
         }
         int confirmadas = (int) pendentes.stream().filter(i -> i.getStatus() == StatusInscricao.CONFIRMADA).count();
         inscricoes.saveAll(pendentes);
-        Map<String, List<String>> porAluno = pendentes.stream().filter(i -> i.getStatus() == StatusInscricao.CONFIRMADA)
+        Map<String, List<String>> confirmadasPorAluno = pendentes.stream().filter(i -> i.getStatus() == StatusInscricao.CONFIRMADA)
                 .collect(Collectors.groupingBy(Inscricao::getAlunoId,
                         Collectors.mapping(Inscricao::getDisciplinaId, Collectors.toList())));
-        porAluno.forEach((alunoId, disciplinasConfirmadas) -> cobranca.notificar(semestre, alunoId, disciplinasConfirmadas));
+        confirmadasPorAluno.forEach((alunoId, disciplinasConfirmadas) -> cobranca.notificar(semestre, alunoId, disciplinasConfirmadas));
         periodo.setStatus(StatusPeriodo.ENCERRADO);
         periodos.save(periodo);
         return Map.of("semestre", semestre, "disciplinasCanceladas", canceladas,
-                "inscricoesConfirmadas", confirmadas, "alunosNotificados", porAluno.size());
+                "inscricoesConfirmadas", confirmadas, "alunosNotificados", confirmadasPorAluno.size());
     }
 }
