@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: universidade-monstros-matriculas
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/universidade_monstros}
+      auto-index-creation: true
+server:
+  port: ${PORT:8080}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+app:
+  jwt:
+    secret: ${JWT_SECRET:desenvolvimento-local-troque-este-segredo-por-um-valor-seguro}
+  cors:
+    origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  seed:
+    demo: ${DEMO_MODE:false}

@@ -1,0 +1,24 @@
+package br.edu.universidademonstros.matriculas.dominio;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import java.time.Instant;
+
+@Document("periodos_matricula")
+public class PeriodoMatricula {
+    @Id private String id;
+    private String semestre;
+    private Instant inicio;
+    private Instant fim;
+    private StatusPeriodo status;
+    protected PeriodoMatricula() { }
+    public PeriodoMatricula(String semestre, Instant inicio, Instant fim, StatusPeriodo status) {
+        this.semestre = semestre; this.inicio = inicio; this.fim = fim; this.status = status;
+    }
+    public String getId() { return id; }
+    public String getSemestre() { return semestre; }
+    public Instant getInicio() { return inicio; }
+    public Instant getFim() { return fim; }
+    public StatusPeriodo getStatus() { return status; }
+    public void setStatus(StatusPeriodo status) { this.status = status; }
+}
