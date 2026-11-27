@@ -201,14 +201,15 @@ $env:JWT_SECRET = "use-um-segredo-local-com-pelo-menos-32-caracteres"
 
 Essas credenciais são apenas para desenvolvimento local. Não habilite o modo demo em produção.
 
-Terminal 1 — API:
+Terminal 1 — API (execute a partir da raiz do repositório):
 
 ```powershell
-cd backend
-..\mvnw.cmd spring-boot:run
+.\mvnw.cmd -f backend\pom.xml spring-boot:run
 ```
 
-Terminal 2 — interface:
+Antes, configure `DEMO_MODE`, `MONGODB_URI` e `JWT_SECRET` nesse mesmo terminal, conforme a seção acima. O MongoDB local precisa estar em execução; para Atlas, use a URI do seu cluster.
+
+Terminal 2 — interface (também a partir da raiz):
 
 ```powershell
 cd frontend
