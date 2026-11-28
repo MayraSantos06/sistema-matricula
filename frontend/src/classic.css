@@ -31,8 +31,8 @@ button,input,select{font-family:Arial,sans-serif}
 .legacy-links button,.legacy-links span{border:0;border-right:1px solid #ffffff30;background:transparent;color:#fff;padding:0 12px;display:flex;align-items:center;white-space:nowrap;font:600 11px Georgia,'Times New Roman',serif;cursor:default}
 .legacy-links button{cursor:pointer}
 .legacy-links button:hover,.legacy-links button.selected{background:#e8f0f4;color:#173c54;text-decoration:underline}
-.app-shell{display:block;min-height:100vh;background:var(--classic-paper)}
-.classic-page{padding-bottom:clamp(12px,2vh,20px)}
+.app-shell{display:flex;flex-direction:column;min-height:100vh;background:var(--classic-paper)}
+.classic-page{flex:1;padding-bottom:clamp(16px,2vh,24px)}
 .classic-breadcrumb{height:29px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cbd0d3;font:8px Arial,sans-serif;color:#6f7479;letter-spacing:.035em}
 .classic-breadcrumb span{color:var(--classic-link);font-weight:700}
 .classic-breadcrumb b{margin-left:auto;color:#435a68;font-size:8px}
@@ -150,7 +150,7 @@ button,input,select{font-family:Arial,sans-serif}
 .office-seal{border-radius:50%}
 .secretary-note{border-radius:0;background:#e9eee3;border:1px solid #ccd5c1}
 .empty-state,.loading-state{border-radius:0;border-color:#bfc7cb;font:11px Georgia,serif}
-.page-footer,.classic-footer{height:29px;margin-top:clamp(20px,3vh,36px);background:#164e70;color:#e7eff1;padding:0 max(12px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;font:7px Arial,sans-serif;letter-spacing:.08em}
+.page-footer,.classic-footer{height:34px;flex:0 0 34px;margin-top:12px;background:#164e70;color:#e7eff1;padding:0 max(12px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;font:10px Arial,sans-serif;letter-spacing:.06em}
 .classic-footer b{color:#b7d9e3}
 .login-shell{min-height:100vh;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:25px 77px 38px minmax(470px,1fr);background:#f3f3ef;overflow:auto}
 .login-shell>.utility-strip,.login-shell>.institution-masthead,.login-shell>.legacy-nav{grid-column:1/-1}
@@ -232,3 +232,11 @@ button,input,select{font-family:Arial,sans-serif}
 @media(max-width:1100px){.portal-columns{grid-template-columns:145px minmax(0,1fr) 160px;gap:7px}.site-width{width:calc(100% - 18px)}.institution-masthead .brand strong{font-size:17px}}
 @media(max-width:850px){.portal-columns{grid-template-columns:145px minmax(0,1fr)}.events-rail{display:none}.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.legacy-links button,.legacy-links span{padding-inline:9px}.masthead-seal{display:none}}
 @media(max-width:650px){.utility-strip .site-width{gap:13px}.utility-strip .utility-right{display:none}.masthead-inner{min-height:66px}.institution-masthead .brand strong{font-size:15px}.institution-masthead .brand small{font-size:10px}.account-stamp{font-size:8px;padding-left:7px}.classic-breadcrumb{font-size:7px}.portal-columns{display:block}.campus-left-rail{display:none}.portal-center{padding-bottom:85px}.welcome-row h1{font-size:22px}.welcome-badge{min-width:108px}.student-banner{min-height:165px;padding:12px}.banner-content h2{font-size:19px}.banner-content p{font-size:9px;max-width:180px}.banner-character{right:8%;width:104px;height:108px}.banner-character .mini-eye{width:32px;height:37px}.banner-character .eye-one{left:17px}.banner-character .eye-two{right:17px}.banner-character .mini-grin{left:31px;bottom:17px}.banner-sticker{display:none}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.course-grid{grid-template-columns:1fr}.course-card{grid-template-columns:75px minmax(0,1fr)}.course-art{min-height:113px}.bottom-action{position:fixed;left:0;right:0;bottom:0;z-index:8}.classic-footer{display:none}.login-shell{display:flex;flex-direction:column}.login-shell>.utility-strip{order:0}.login-shell>.institution-masthead{order:1}.login-shell>.legacy-nav{order:2}.login-card{order:3;padding:22px 20px}.login-aside{order:4;min-height:300px;border-left:0;border-top:4px solid #d0dce0}.login-aside .hero-art{top:0;transform:translateX(-50%) scale(.68)}.login-aside .aside-copy{padding-top:175px}.login-aside .aside-copy h2{font-size:29px}.login-aside .aside-footer{margin-top:14px}.demo-box{margin-bottom:5px}.choice-columns,.overview-actions{grid-template-columns:1fr}.catalog-toolbar{align-items:flex-start;flex-direction:column}.choice-count{white-space:normal}.option-summary{flex-wrap:wrap}.option-summary .button{margin-left:auto}}
+
+/* Tipografia legível e rodapé alinhado ao fim da janela em telas curtas. */
+.app-shell :is(p,small,label,button,.eyebrow,.banner-kicker,.classic-breadcrumb,.table-row,.tag-confirmed,.period-label,.course-meta,.course-code,.course-teacher,.stat-label,.stat-foot,.welcome-badge strong,.event-footer){font-size:max(11px,1em)!important}
+.app-shell .welcome-row h1{font-size:clamp(28px,2.5vw,34px)}
+.app-shell :is(.section-head h2,.period-info h3,.course-body h3){font-size:max(18px,1.12em)}
+.login-shell :is(p,small,label,button,.eyebrow){font-size:max(11px,1em)!important}
+.login-shell .login-form input{font-size:13px}
+@media(max-width:650px){.classic-footer{display:flex}.app-shell .welcome-row h1{font-size:24px}}
