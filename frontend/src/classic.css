@@ -31,8 +31,8 @@ button,input,select{font-family:Arial,sans-serif}
 .legacy-links button,.legacy-links span{border:0;border-right:1px solid #ffffff30;background:transparent;color:#fff;padding:0 12px;display:flex;align-items:center;white-space:nowrap;font:600 11px Georgia,'Times New Roman',serif;cursor:default}
 .legacy-links button{cursor:pointer}
 .legacy-links button:hover,.legacy-links button.selected{background:#e8f0f4;color:#173c54;text-decoration:underline}
-.app-shell{display:flex;flex-direction:column;min-height:100vh;background:var(--classic-paper)}
-.classic-page{flex:1;padding-bottom:30px}
+.app-shell{display:block;min-height:100vh;background:var(--classic-paper)}
+.classic-page{padding-bottom:12px}
 .classic-breadcrumb{height:29px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cbd0d3;font:8px Arial,sans-serif;color:#6f7479;letter-spacing:.035em}
 .classic-breadcrumb span{color:var(--classic-link);font-weight:700}
 .classic-breadcrumb b{margin-left:auto;color:#435a68;font-size:8px}
@@ -150,7 +150,7 @@ button,input,select{font-family:Arial,sans-serif}
 .office-seal{border-radius:50%}
 .secretary-note{border-radius:0;background:#e9eee3;border:1px solid #ccd5c1}
 .empty-state,.loading-state{border-radius:0;border-color:#bfc7cb;font:11px Georgia,serif}
-.page-footer,.classic-footer{height:29px;flex:0 0 29px;margin-top:22px;background:#164e70;color:#e7eff1;padding:0 max(12px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;font:7px Arial,sans-serif;letter-spacing:.08em}
+.page-footer,.classic-footer{height:29px;margin-top:10px;background:#164e70;color:#e7eff1;padding:0 max(12px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;font:7px Arial,sans-serif;letter-spacing:.08em}
 .classic-footer b{color:#b7d9e3}
 .login-shell{min-height:100vh;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:25px 77px 38px minmax(470px,1fr);background:#f3f3ef;overflow:auto}
 .login-shell>.utility-strip,.login-shell>.institution-masthead,.login-shell>.legacy-nav{grid-column:1/-1}
