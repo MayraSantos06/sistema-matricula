@@ -1,0 +1,190 @@
+/* Portal universitário clássico: colunas editoriais, caixas de conteúdo e navegação azul. */
+:root{--classic-blue:#0878ab;--classic-blue-dark:#064a70;--classic-ink:#191919;--classic-paper:#f0f0ed;--classic-rule:#c7cbd0;--classic-link:#075d8b}
+body{background:var(--classic-paper);color:var(--classic-ink);font-family:Georgia,'Times New Roman',serif}
+button,input,select{font-family:Arial,sans-serif}
+.site-width{width:min(1240px,calc(100% - 24px));margin-inline:auto}
+.utility-strip{height:25px;background:#080808;color:#fff;font:700 9px Arial,sans-serif;letter-spacing:.04em}
+.utility-strip .site-width{height:100%;display:flex;align-items:center;gap:26px;white-space:nowrap;overflow:hidden}
+.utility-strip span{cursor:default}
+.utility-strip .utility-right{margin-left:auto;color:#bfc5c9;font-size:8px}
+.institution-masthead{background:#fff;border-bottom:1px solid #d1d4d7}
+.masthead-inner{min-height:77px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.institution-masthead .brand{gap:11px;color:#111;flex:0 0 auto}
+.institution-masthead .brand-mark{width:50px;height:43px;flex-basis:50px}
+.institution-masthead .brand-mark svg{width:53px;height:42px}
+.institution-masthead .brand strong,.institution-masthead .brand small{font-family:Georgia,'Times New Roman',serif;color:#111;letter-spacing:.055em}
+.institution-masthead .brand strong{font-size:19px;font-weight:500}
+.institution-masthead .brand small{font-size:12px;letter-spacing:.28em;margin-top:2px}
+.masthead-seal{margin-left:auto;display:flex;align-items:center;gap:8px;color:#25465b;font-family:Arial,sans-serif}
+.masthead-seal>span{width:31px;height:31px;border:2px solid #1d5d83;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#188bb5}
+.masthead-seal strong,.masthead-seal small{display:block}
+.masthead-seal strong{font-size:9px;letter-spacing:.11em}
+.masthead-seal small{font-size:7px;letter-spacing:.12em;margin-top:4px;color:#71818b}
+.account-stamp{border-left:1px solid #d7dadd;padding-left:15px;display:grid;gap:3px;font:10px Arial,sans-serif;text-align:right}
+.account-stamp small{font-size:8px;color:#777}
+.account-stamp button{border:0;background:none;color:var(--classic-link);font-size:9px;text-align:right;padding:2px 0}
+.legacy-nav{background:linear-gradient(#11658e,#064d73);border-top:1px solid #54a5c4;border-bottom:4px solid #bdd3df;color:#fff}
+.legacy-links{min-height:34px;display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:thin}
+.legacy-links button,.legacy-links span{border:0;border-right:1px solid #ffffff30;background:transparent;color:#fff;padding:0 12px;display:flex;align-items:center;white-space:nowrap;font:600 11px Georgia,'Times New Roman',serif;cursor:default}
+.legacy-links button{cursor:pointer}
+.legacy-links button:hover,.legacy-links button.selected{background:#e8f0f4;color:#173c54;text-decoration:underline}
+.app-shell{display:block;min-height:100vh;background:var(--classic-paper)}
+.classic-page{padding-bottom:20px}
+.classic-breadcrumb{height:29px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cbd0d3;font:8px Arial,sans-serif;color:#6f7479;letter-spacing:.035em}
+.classic-breadcrumb span{color:var(--classic-link);font-weight:700}
+.classic-breadcrumb b{margin-left:auto;color:#435a68;font-size:8px}
+.portal-columns{display:grid;grid-template-columns:158px minmax(0,1fr) 172px;gap:10px;align-items:start;padding-top:10px}
+.campus-left-rail,.events-rail{background:#e4e6e6;border:1px solid #b9bec2;box-shadow:inset 0 1px #fff}
+.campus-left-rail{grid-column:1;grid-row:1;padding:6px}
+.rail-heading,.events-heading{background:#1b5c80;color:white;padding:7px 8px;font:700 9px Arial,sans-serif;letter-spacing:.06em}
+.rail-menu{display:grid;margin:4px 0 9px}
+.rail-menu button{height:auto;min-height:28px;border:0;border-bottom:1px solid #c5c9ca;background:#f6f6f4;text-align:left;padding:5px 7px;font:10px Arial,sans-serif;color:#155b80}
+.rail-menu button span{display:inline-block;width:17px;color:#1680ab;font-size:11px}
+.rail-menu button.current{background:#d7ebf3;color:#153c56;font-weight:bold}
+.rail-promo{min-height:104px;margin-top:7px;padding:9px 8px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #bfc5c8;box-shadow:inset 0 1px #ffffff;background:linear-gradient(145deg,#f8f8f5,#d5e0e4)}
+.rail-promo small{font:700 7px Arial,sans-serif;letter-spacing:.09em;color:#467289}
+.rail-promo strong{font:700 16px Georgia,'Times New Roman',serif;color:#1e4d68;line-height:1.05}
+.rail-promo span{font:700 6px Arial,sans-serif;color:#72818a;letter-spacing:.06em}
+.promo-store{background:linear-gradient(140deg,#d4eaf2,#94c8dc 58%,#e9eee9)}
+.promo-store strong{font-size:19px;color:#126a91}
+.promo-history{background:linear-gradient(140deg,#e4eddb,#b7ccaa 55%,#e2e9dc)}
+.promo-history strong{color:#435f3d}
+.rail-promo button{align-self:flex-start;border:0;background:none;padding:2px 0;color:#135d82;font:italic 9px Georgia,serif;text-decoration:underline}
+.rail-note{margin-top:8px;padding:8px;background:#fff;border:1px solid #ccd0d2}
+.rail-note b{font:700 7px Arial,sans-serif;color:#558048;letter-spacing:.1em}
+.rail-note p{font:10px/1.35 Georgia,serif;color:#555;margin:5px 0 0}
+.portal-center{grid-column:2;grid-row:1;min-width:0;width:auto;margin:0;padding:0 0 18px}
+.events-rail{grid-column:3;grid-row:1;padding:0 0 6px}
+.events-heading{background:#285a7b}
+.event-card{padding:8px 8px 9px;background:#f8f8f6;border-bottom:1px solid #c7ccce}
+.event-card small{display:block;color:#638195;font:700 7px Arial,sans-serif;letter-spacing:.08em}
+.event-card strong{display:block;margin-top:4px;color:#1b3545;font:bold 11px Georgia,serif;line-height:1.15}
+.event-card p{font:9px/1.35 Arial,sans-serif;color:#69747b;margin:4px 0 0}
+.event-promo{margin:7px;padding:9px;background:linear-gradient(150deg,#e4dca7,#c0ad56);color:#514921;border:1px solid #a89542;display:grid;gap:5px}
+.event-promo>span{font-size:22px;line-height:1;color:#fff5cb}
+.event-promo small{font:700 7px Arial,sans-serif;letter-spacing:.1em}
+.event-promo strong{font:700 17px/1 Georgia,serif}
+.event-promo button{justify-self:start;border:0;background:none;padding:0;color:#544821;text-decoration:underline;font:italic 9px Georgia,serif}
+.event-footer{padding:7px 9px;color:#155d82;font:700 7px Arial,sans-serif;letter-spacing:.05em}
+.event-footer span{float:right}
+.content-wrap{width:auto;margin:0;padding:0;flex:initial}
+.welcome-row{min-height:48px;padding:4px 2px 7px;margin-bottom:8px;border-bottom:1px solid #c9ced0;align-items:center}
+.welcome-row .eyebrow{font:italic 9px Georgia,serif;color:#54768a;letter-spacing:.045em}
+.welcome-row h1{font:500 25px Georgia,'Times New Roman',serif;letter-spacing:-.025em;color:#183e58;margin:4px 0 2px}
+.welcome-row p{font:10px Georgia,serif;color:#666;margin:0}
+.welcome-badge{min-width:130px;padding:6px 9px;border:1px solid #c8ced0;border-radius:0;background:#f8f8f5;gap:7px}
+.welcome-badge>span{width:24px;height:24px;border-radius:50%;background:#d9ebf0;color:#16739a}
+.welcome-badge small{font-size:6px;color:#6f7a7e}
+.welcome-badge strong{font:700 9px Georgia,serif;color:#29536a}
+.student-banner{min-height:180px;padding:16px 17px;border:1px solid #175276;border-radius:0;margin:0 0 9px;background:#0878a9;color:white;box-shadow:0 1px 2px #0002}
+.student-banner:before{left:50%;right:0;top:0;bottom:0;width:auto;height:auto;border:0;border-radius:0;background:linear-gradient(to bottom,#4fa8ce 0%,#91c8d7 55%,#83b753 56%,#548d3f 100%);}
+.student-banner:after{top:auto;right:0;bottom:0;width:50%;height:78px;border:0;border-radius:0;background:radial-gradient(ellipse at 70% 100%,#337343 0 26%,transparent 27%),radial-gradient(ellipse at 25% 100%,#679d46 0 31%,transparent 32%);box-shadow:none}
+.banner-content{max-width:49%;align-self:center}
+.banner-content h2{font:500 23px/1.05 Georgia,'Times New Roman',serif;letter-spacing:-.025em;margin:8px 0 5px;color:white}
+.banner-content p{font:10px/1.35 Georgia,serif;color:#e2edf2;max-width:240px;margin-bottom:9px}
+.banner-kicker{font:italic 9px Georgia,serif;letter-spacing:.06em;color:#e0f1f7}
+.banner-pattern{right:43%;top:11px;color:#d3e5e9}
+.banner-character{right:14%;bottom:-23px;width:122px;height:125px;border-radius:48% 52% 42% 43%;transform:rotate(-5deg);}
+.banner-character:before{left:23px;width:73px;top:-12px;height:40px}
+.banner-character .mini-eye{width:37px;height:42px;top:32px}
+.banner-character .eye-one{left:20px}.banner-character .eye-two{right:20px}
+.banner-character .mini-grin{left:39px;bottom:19px;width:46px}
+.banner-sticker{right:4%;top:12px;padding:6px 8px;font:7px/1.3 Georgia,serif}
+.faculty-banner{background:#1d668c}
+.faculty-banner:before{left:50%;right:0;top:0;bottom:0;background:linear-gradient(to bottom,#80b3d0 0%,#d8d6c3 52%,#789d52 53%,#547d42 100%)}
+.faculty-character{background:#9b7ebc;box-shadow:inset -13px -7px #7e669b}
+.faculty-character:before{background:#9b7ebc}
+.stats-grid{gap:6px;margin-bottom:13px}
+.stat-card{min-height:81px;padding:8px 9px;border-radius:0;border:1px solid #c8ced0;box-shadow:inset 0 1px #fff;background:#f8f8f6}
+.stat-icon{right:7px;top:7px;width:20px;height:20px;border-radius:0;font-size:11px}
+.stat-label{font:700 6px Arial,sans-serif;letter-spacing:.07em;color:#617987;max-width:calc(100% - 18px)}
+.stat-value{font:500 18px Georgia,serif;margin-top:8px;color:#174e70}
+.stat-foot{font:8px Georgia,serif;color:#737b7e;margin-top:1px}
+.section-block{margin-top:13px}
+.section-head{margin-bottom:7px;align-items:center;padding-bottom:5px;border-bottom:1px solid #cbd0d2}
+.section-head .eyebrow{font:italic 8px Georgia,serif;color:#698090;letter-spacing:.04em}
+.section-head h2{font:500 16px Georgia,'Times New Roman',serif;color:#184c6b;letter-spacing:0;margin:3px 0}
+.section-head p{font:9px Georgia,serif;color:#72777b}
+.period-label{border-radius:0;padding:4px 6px;background:#e1ebd5;color:#537043;font:700 7px Arial,sans-serif}
+.course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.course-card{display:grid;grid-template-columns:84px minmax(0,1fr);border:1px solid #c4c9ca;border-radius:0;background:#fff;box-shadow:0 1px 1px #0001}
+.course-card:hover{border-color:#7ba7ba;box-shadow:0 2px 7px #173b4c1c}
+.course-card.course-selected{border:2px solid #3e8fbd;box-shadow:0 0 0 1px #d9eaf2}
+.course-art{height:100%;min-height:126px;display:grid;place-items:center;border-right:1px solid #c4c9ca}
+.course-art-shape{font-size:28px;opacity:.75}
+.course-code{font-size:6px;left:5px;top:5px}
+.course-body{padding:7px}
+.course-meta{font:700 6px Arial,sans-serif;color:#76868d;letter-spacing:.035em}
+.course-body h3{font:700 12px/1.15 Georgia,serif;color:#1d3c50;margin:6px 0 4px}
+.course-body p{font:8px/1.3 Georgia,serif;color:#61696e;min-height:27px}
+.course-teacher{font:8px Arial,sans-serif;color:#637984;padding-top:6px;margin-top:6px}
+.course-actions{gap:4px;margin-top:6px}
+.select-course,.alt-course{padding:6px 4px;border-radius:0;font:700 7px Arial,sans-serif;border-color:#bfc8cc;color:#155e82}
+.select-course.chosen{background:#e0eef3;border-color:#82aec0;color:#145a79}
+.alt-course.chosen-alt{background:#efebf4;border-color:#b8a7c5;color:#675271}
+.button{border-radius:0;font-family:Arial,sans-serif}
+.button-primary{background:#096b99;border:1px solid #064d73;border-radius:0;color:#fff}
+.button-primary:hover:not(:disabled){box-shadow:0 2px 5px #0003}
+.button-light{background:#eff5d3;color:#254754;border:1px solid #d0dfa5;border-radius:0}
+.button-quiet{border-radius:0}
+.bottom-action{position:sticky;bottom:0;border:1px solid #bfc8cb;border-radius:0;background:#f3f4f0f2;padding:7px 9px;margin-top:10px}
+.bottom-action strong{font:700 8px Arial,sans-serif;color:#254354}
+.bottom-action small{font:8px Georgia,serif}
+.table-card{border-radius:0;border:1px solid #c6cccf}
+.table-row{min-height:36px;border-color:#d6dadb;padding:6px 9px;font:9px Arial,sans-serif}
+.table-row.table-header{min-height:27px;background:#e8edef;font:700 7px Arial,sans-serif}
+.person-cell{font:700 9px Georgia,serif;color:#21465c}
+.tag-confirmed{border-radius:0;font:700 7px Arial,sans-serif}
+.faculty-course{border-radius:0;border-color:#c6cccf;padding:10px;box-shadow:inset 0 1px #fff}
+.faculty-course strong{font:700 11px Georgia,serif}
+.period-admin{border-radius:0;border-color:#c6cccf;padding:10px}
+.period-info h3{font:700 14px Georgia,serif}
+.secretary-banner{border-radius:0;min-height:126px;background:#155e86;border:1px solid #104767}
+.office-seal{border-radius:50%}
+.secretary-note{border-radius:0;background:#e9eee3;border:1px solid #ccd5c1}
+.empty-state,.loading-state{border-radius:0;border-color:#bfc7cb;font:11px Georgia,serif}
+.page-footer,.classic-footer{height:29px;background:#164e70;color:#e7eff1;padding:0 max(12px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;font:7px Arial,sans-serif;letter-spacing:.08em}
+.classic-footer b{color:#b7d9e3}
+.login-shell{min-height:100vh;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:25px 77px 38px minmax(470px,1fr);background:#f3f3ef;overflow:auto}
+.login-shell>.utility-strip,.login-shell>.institution-masthead,.login-shell>.legacy-nav{grid-column:1/-1}
+.login-card{width:100%;max-width:610px;margin:0 auto;padding:34px clamp(22px,5vw,64px);align-self:center}
+.login-card h1{font:500 clamp(32px,3vw,43px)/1.02 Georgia,'Times New Roman',serif;letter-spacing:-.03em;color:#164b6b;margin:13px 0 9px}
+.login-card h1 em{color:#097aab;font-style:normal}
+.login-intro{font:12px/1.5 Georgia,serif;color:#5c6266;margin-bottom:17px}
+.login-form{gap:10px}
+.login-form label{font:700 9px Arial,sans-serif;color:#4e5c61;gap:5px}
+.login-form input{height:37px;border:1px solid #bfc8cc;border-radius:0;font:11px Arial,sans-serif}
+.login-form input:focus{border-color:#2588b0;box-shadow:0 0 0 2px #2588b022}
+.login-form .button-wide{height:38px;margin-top:1px}
+.demo-box{margin-top:12px;border:1px solid #c9ced0;border-radius:0;background:#f2f3ef;padding:10px}
+.demo-heading{font:700 8px Arial,sans-serif;color:#465a64}
+.demo-pills{margin:7px 0 5px}
+.demo-pills button{border-radius:0;border-color:#bfc8cc;font:8px Arial,sans-serif}
+.demo-box small{font:8px Georgia,serif}
+.login-aside{min-height:470px;padding:0 7% 28px;background:#075e89;border-left:5px solid #d0dce0}
+.login-aside:before{background:linear-gradient(to bottom,#167fb1 0%,#0b6594 58%,#7cae53 59%,#548a43 100%)}
+.login-aside:after{background-image:radial-gradient(#ffffff90 1px,transparent 1.5px);background-size:21px 21px;opacity:.1}
+.login-aside .moon{border-color:#ffffff25;width:180px;height:180px;top:8%;right:9%}
+.login-aside .monster-orbit{border-color:#ffffff25;width:440px;height:240px;top:14%;left:7%}
+.login-aside .orbit-b{width:360px;height:210px;left:23%;top:19%}
+.hero-art{top:12%;transform:translateX(-50%) scale(.84)}
+.monster-body{background:#94c94c;box-shadow:inset -18px -12px #6caa3e,0 16px 25px #16344955}
+.monster-body:before{background:#94c94c}
+.monster-horn{background:#e8f3d4;border-color:#94c94c}
+.aside-copy{max-width:440px}
+.aside-copy>span{font:italic 10px Georgia,serif;color:#f1f4e9}
+.aside-copy h2{font:500 39px/1 Georgia,serif;letter-spacing:-.02em;margin:8px 0}
+.aside-copy p{font:11px/1.45 Georgia,serif;color:#e4edf1;max-width:260px}
+.aside-footer{margin-top:30px;padding-top:10px;border-color:#ffffff50;font:7px Arial,sans-serif;color:#e3eaed}
+.login-decoration{display:none}
+.classic-site .toast{border-radius:0;background:#174e70;font:10px Georgia,serif}
+.alert{border-radius:0;font:10px Arial,sans-serif}
+.modal-backdrop{background:#12364cb5}
+.manage-modal{border-radius:0;border:1px solid #9eabb2;font-family:Georgia,serif}
+.manage-modal h2{font:500 22px Georgia,serif;color:#164d6c}
+.manage-modal label{font:700 9px Arial,sans-serif}
+.manage-modal input,.manage-modal select{border-radius:0}
+.modal-close{font-family:Arial,sans-serif}
+@media(max-width:1100px){.portal-columns{grid-template-columns:145px minmax(0,1fr) 160px;gap:7px}.site-width{width:calc(100% - 18px)}.institution-masthead .brand strong{font-size:17px}}
+@media(max-width:850px){.portal-columns{grid-template-columns:145px minmax(0,1fr)}.events-rail{display:none}.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.legacy-links button,.legacy-links span{padding-inline:9px}.masthead-seal{display:none}}
+@media(max-width:650px){.utility-strip .site-width{gap:13px}.utility-strip .utility-right{display:none}.masthead-inner{min-height:66px}.institution-masthead .brand strong{font-size:15px}.institution-masthead .brand small{font-size:10px}.account-stamp{font-size:8px;padding-left:7px}.classic-breadcrumb{font-size:7px}.portal-columns{display:block}.campus-left-rail{display:none}.portal-center{padding-bottom:85px}.welcome-row h1{font-size:22px}.welcome-badge{min-width:108px}.student-banner{min-height:165px;padding:12px}.banner-content h2{font-size:19px}.banner-content p{font-size:9px;max-width:180px}.banner-character{right:8%;width:104px;height:108px}.banner-character .mini-eye{width:32px;height:37px}.banner-character .eye-one{left:17px}.banner-character .eye-two{right:17px}.banner-character .mini-grin{left:31px;bottom:17px}.banner-sticker{display:none}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.course-grid{grid-template-columns:1fr}.course-card{grid-template-columns:75px minmax(0,1fr)}.course-art{min-height:113px}.bottom-action{position:fixed;left:0;right:0;bottom:0;z-index:8}.classic-footer{display:none}.login-shell{display:flex;flex-direction:column}.login-shell>.utility-strip{order:0}.login-shell>.institution-masthead{order:1}.login-shell>.legacy-nav{order:2}.login-card{order:3;padding:22px 20px}.login-aside{order:4;min-height:300px;border-left:0;border-top:4px solid #d0dce0}.login-aside .hero-art{top:0;transform:translateX(-50%) scale(.68)}.login-aside .aside-copy{padding-top:175px}.login-aside .aside-copy h2{font-size:29px}.login-aside .aside-footer{margin-top:14px}.demo-box{margin-bottom:5px}}

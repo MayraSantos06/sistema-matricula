@@ -22,6 +22,36 @@ function Brand({ compact = false }) {
   </div>
 }
 
+function InstitutionalHeader({ session, nav = [], page, setPage, logout }) {
+  const publicLinks = ['Sobre a MU', 'Admissão', 'Acadêmicos', 'Vida no campus', 'Loja MU']
+  const links = session ? [...nav, 'Vida no campus', 'Loja MU'] : publicLinks
+  return <>
+    <div className="utility-strip"><div className="site-width"><span>APPLY TO MU</span><span>ALUNOS</span><span>DOCENTES E FUNCIONÁRIOS</span><span>ALUMNI</span><span className="utility-right">MONSTROS UNIDOS · CAMPUS CENTRAL</span></div></div>
+    <header className="institution-masthead"><div className="site-width masthead-inner"><Brand /><div className="masthead-seal"><span>◉</span><div><strong>UNIVERSIDADE MONSTROS</strong><small>EXCELÊNCIA EM SUSTOS DESDE 1961</small></div></div>{session && <div className="account-stamp"><b>{session.nome}</b><small>{roleLabel(session.papel)}</small><button onClick={logout}>Sair ↗</button></div>}</div></header>
+    <nav className="legacy-nav"><div className="site-width legacy-links">{links.map((item, index) => session && nav.includes(item)
+      ? <button key={item} className={page === item ? 'selected' : ''} onClick={() => setPage(item)}>{item}</button>
+      : <span key={`${item}-${index}`}>{item}</span>)}</div></nav>
+  </>
+}
+
+function CampusRails({ nav, page, setPage, role, notify }) {
+  const events = [
+    { tag: 'HOJE · 19H', title: 'Noite de cinema', text: 'O Mundo dos Monstros no auditório MU.' },
+    { tag: 'AMANHÃ · 9H', title: 'Feira de estágios', text: 'Encontre sua próxima grande oportunidade.' },
+    { tag: 'SEXTA · 16H', title: 'Rali das fraternidades', text: 'Uma tradição monstruosa no gramado.' },
+  ]
+  return <>
+    <aside className="campus-left-rail">
+      <div className="rail-heading">ACESSO RÁPIDO</div>
+      <div className="rail-menu">{nav.map((item, i) => <button key={item} className={page === item ? 'current' : ''} onClick={() => setPage(item)}><span>{['▣', '◈', '✦', '▤'][i % 4]}</span>{item}</button>)}</div>
+      <article className="rail-promo promo-store"><small>LOJA DA MU</small><strong>Mostre suas<br />cores.</strong><span>CAMISETAS · CANECAS · MAIS</span></article>
+      <article className="rail-promo promo-history"><small>HISTÓRIA DA MU</small><strong>Uma tradição<br />monstruosa.</strong><button onClick={() => notify('A Universidade Monstros forma talentos desde 1961.')}>Conheça o campus ↗</button></article>
+      <div className="rail-note"><b>VOCÊ SABIA?</b><p>As portas do campus levam a mais de mil mundos possíveis.</p></div>
+    </aside>
+    <aside className="events-rail"><div className="events-heading">EVENTOS DA MU</div>{events.map(event => <article className="event-card" key={event.title}><small>{event.tag}</small><strong>{event.title}</strong><p>{event.text}</p></article>)}<article className="event-promo"><span>◉</span><small>VIDA NO CAMPUS</small><strong>Encontre<br />sua turma.</strong><button onClick={() => notify('Confira as opções no menu acadêmico.')}>Ver atividades ↗</button></article><div className="event-footer">AGENDA COMPLETA <span>→</span></div></aside>
+  </>
+}
+
 function Login({ onLogin }) {
   const [email, setEmail] = useState('mike@monstros.edu')
   const [senha, setSenha] = useState('mike2026')
@@ -34,9 +64,9 @@ function Login({ onLogin }) {
     finally { setCarregando(false) }
   }
   return <main className="login-shell">
+    <InstitutionalHeader />
     <div className="login-decoration deco-one" /><div className="login-decoration deco-two" />
-    <section className="login-card">
-      <div className="login-brand"><Brand /></div>
+    <section className="login-card" id="portal-access">
       <div className="eyebrow"><span className="status-dot" /> PORTAL ACADÊMICO · 2026.2</div>
       <h1>Seu próximo<br /><em>grande susto</em><br />começa aqui.</h1>
       <p className="login-intro">Entre no portal e prepare seu próximo semestre na Universidade Monstros.</p>
@@ -80,25 +110,21 @@ function Workspace({ session, page, setPage, logout, notify, toast }) {
   const role = session.papel
   useEffect(() => { request('/periodos/atual', { token: session.token }).then(setPeriod).catch(() => setPeriod({ semestre: SEMESTRE, status: 'RASCUNHO' })) }, [session.token])
   const nav = role === 'ALUNO' ? ['Visão geral', 'Disciplinas', 'Minhas opções'] : role === 'PROFESSOR' ? ['Visão geral', 'Minhas turmas'] : ['Visão geral', 'Cursos e disciplinas', 'Pessoas', 'Períodos']
-  const initials = session.nome.split(' ').map(word => word[0]).slice(0, 2).join('')
   return <div className="app-shell">
-    <aside className="sidebar">
-      <Brand />
-      <div className="campus-tag"><span>●</span> CAMPUS CENTRAL</div>
-      <div className="nav-label">MENU PRINCIPAL</div>
-      <nav>{nav.map((item, i) => <button key={item} className={`nav-item ${page === item ? 'active' : ''}`} onClick={() => { setPage(item); setError('') }}><span className="nav-icon">{['◫', '▦', '⌑', '◎'][i % 4]}</span>{item}{page === item && <i />}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="semester-mini"><span className="status-dot" /><div><small>SEMESTRE ATIVO</small><strong>{period?.semestre || SEMESTRE}</strong></div><span className="semester-arrow">⌄</span></div><button className="help-link" onClick={() => notify('Procure a secretaria acadêmica no Bloco F.')}>ⓘ <span>Central de ajuda</span></button><div className="profile"><div className="avatar">{initials}</div><div className="profile-copy"><strong>{session.nome}</strong><small>{roleLabel(role)}</small></div><button className="logout-button" title="Sair" onClick={logout}>↪</button></div></div>
-    </aside>
-    <main className="main-area">
-      <header className="topbar"><div className="breadcrumb">Portal <span>/</span> {page}</div><div className="top-actions"><div className="semester-pill"><span className="status-dot" /> {period?.semestre || SEMESTRE} <span className="chevron">⌄</span></div><button className="icon-button" title="Notificações" onClick={() => notify('Você está em dia. Nenhum novo aviso!')}>♧<i /></button></div></header>
-      <div className="content-wrap">
-        {error && <div className="alert alert-error">{error}</div>}
-        {role === 'ALUNO' && <StudentView page={page} session={session} period={period} notify={notify} setError={setError} />}
-        {role === 'PROFESSOR' && <ProfessorView page={page} session={session} notify={notify} setError={setError} />}
-        {role === 'SECRETARIA' && <SecretaryView page={page} session={session} notify={notify} setError={setError} />}
+    <InstitutionalHeader session={session} nav={nav} page={page} setPage={item => { setPage(item); setError('') }} logout={logout} />
+    <main className="classic-page site-width">
+      <div className="classic-breadcrumb"><span>INÍCIO</span> / PORTAL ACADÊMICO / {page.toUpperCase()} <b>SEMESTRE {period?.semestre || SEMESTRE}</b></div>
+      <div className="portal-columns">
+        <CampusRails nav={nav} page={page} setPage={item => { setPage(item); setError('') }} role={role} notify={notify} />
+        <section className="content-wrap portal-center">
+          {error && <div className="alert alert-error">{error}</div>}
+          {role === 'ALUNO' && <StudentView page={page} session={session} period={period} notify={notify} setError={setError} />}
+          {role === 'PROFESSOR' && <ProfessorView page={page} session={session} notify={notify} setError={setError} />}
+          {role === 'SECRETARIA' && <SecretaryView page={page} session={session} notify={notify} setError={setError} />}
+        </section>
       </div>
-      <footer className="page-footer"><span>© 2026 Universidade Monstros</span><span>FEITO COM <b>♥</b> NO CAMPUS CENTRAL</span></footer>
     </main>
+    <footer className="classic-footer"><span>© 2026 UNIVERSIDADE MONSTROS · CAMPUS CENTRAL</span><span>PORTAL ACADÊMICO <b>◉</b></span></footer>
     {toast && <div className="toast"><span>✦</span>{toast}</div>}
   </div>
 }
