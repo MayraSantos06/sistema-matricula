@@ -93,8 +93,7 @@ function Login({ onLogin, openInfo }) {
       </div>
     </section>
     <aside className="login-aside">
-      <div className="moon" /><div className="monster-orbit orbit-a" /><div className="monster-orbit orbit-b" />
-      <div className="hero-art" aria-hidden="true"><div className="monster-horn horn-left" /><div className="monster-horn horn-right" /><div className="monster-body"><div className="monster-eye eye-left"><i /></div><div className="monster-eye eye-right"><i /></div><div className="monster-smile" /></div><div className="monster-foot foot-left" /><div className="monster-foot foot-right" /><div className="spark spark-a">✦</div><div className="spark spark-b">✧</div></div>
+      <img className="login-campus-image" src="/uniMonstro.jpg" alt="Prédio principal da Universidade Monstros" />
       <div className="aside-copy"><span>UMA UNIVERSIDADE</span><h2>fora do<br />comum.</h2><p>Descubra suas disciplinas, encontre sua turma e faça parte de algo monstruoso.</p></div>
       <div className="aside-footer"><span>MONSTROS UNIDOS, CAMPUS CENTRAL</span><span>DESDE 1961</span></div>
     </aside>
