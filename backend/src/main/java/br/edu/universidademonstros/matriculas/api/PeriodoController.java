@@ -12,6 +12,7 @@ public class PeriodoController {
     public PeriodoController(PeriodoMatriculaRepository periodos) { this.periodos = periodos; }
     @GetMapping("/atual") public PeriodoMatricula atual() {
         return periodos.findFirstByStatusOrderByInicioDesc(StatusPeriodo.ABERTO)
+                .filter(periodo -> periodo.estaAbertoEm(java.time.Instant.now()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Não há período aberto."));
     }
 }

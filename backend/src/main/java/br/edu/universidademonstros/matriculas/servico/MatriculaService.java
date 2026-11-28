@@ -5,6 +5,7 @@ import br.edu.universidademonstros.matriculas.dominio.*;
 import br.edu.universidademonstros.matriculas.repositorio.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -59,5 +60,10 @@ public class MatriculaService {
                 .orElseThrow(() -> new ErroDeDominio(HttpStatus.CONFLICT, "Não existe período para este semestre."));
         if (periodo.getStatus() != StatusPeriodo.ABERTO)
             throw new ErroDeDominio(HttpStatus.CONFLICT, "O período de matrícula está fechado.");
+        Instant agora = Instant.now();
+        if (agora.isBefore(periodo.getInicio()))
+            throw new ErroDeDominio(HttpStatus.CONFLICT, "O período de matrícula ainda não começou.");
+        if (agora.isAfter(periodo.getFim()))
+            throw new ErroDeDominio(HttpStatus.CONFLICT, "O prazo de matrícula terminou.");
     }
 }

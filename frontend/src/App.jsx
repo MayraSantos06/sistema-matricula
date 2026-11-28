@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { request } from './api.js'
 
 const SEMESTRE = '2026.2'
@@ -106,9 +106,17 @@ function App() {
 
 function Workspace({ session, page, setPage, logout, notify, toast }) {
   const [period, setPeriod] = useState(null)
+  const [periodError, setPeriodError] = useState('')
+  const [periodLoading, setPeriodLoading] = useState(true)
   const [error, setError] = useState('')
   const role = session.papel
-  useEffect(() => { request('/periodos/atual', { token: session.token }).then(setPeriod).catch(() => setPeriod({ semestre: SEMESTRE, status: 'RASCUNHO' })) }, [session.token])
+  useEffect(() => {
+    setPeriodLoading(true)
+    request('/periodos/atual', { token: session.token })
+      .then(value => { setPeriod(value); setPeriodError('') })
+      .catch(error => { setPeriod(null); setPeriodError(error.message) })
+      .finally(() => setPeriodLoading(false))
+  }, [session.token])
   const nav = role === 'ALUNO' ? ['Visão geral', 'Disciplinas', 'Minhas opções'] : role === 'PROFESSOR' ? ['Visão geral', 'Minhas turmas'] : ['Visão geral', 'Cursos e disciplinas', 'Pessoas', 'Períodos']
   return <div className="app-shell">
     <InstitutionalHeader session={session} nav={nav} page={page} setPage={item => { setPage(item); setError('') }} logout={logout} />
@@ -118,7 +126,7 @@ function Workspace({ session, page, setPage, logout, notify, toast }) {
         <CampusRails nav={nav} page={page} setPage={item => { setPage(item); setError('') }} role={role} notify={notify} />
         <section className="content-wrap portal-center">
           {error && <div className="alert alert-error">{error}</div>}
-          {role === 'ALUNO' && <StudentView page={page} setPage={setPage} session={session} period={period} notify={notify} setError={setError} />}
+          {role === 'ALUNO' && <StudentView page={page} setPage={setPage} session={session} period={period} periodError={periodError} periodLoading={periodLoading} notify={notify} setError={setError} />}
           {role === 'PROFESSOR' && <ProfessorView page={page} setPage={setPage} session={session} notify={notify} setError={setError} />}
           {role === 'SECRETARIA' && <SecretaryView page={page} session={session} notify={notify} setError={setError} />}
         </section>
@@ -131,19 +139,20 @@ function Workspace({ session, page, setPage, logout, notify, toast }) {
 
 function roleLabel(role) { return ({ ALUNO: 'Estudante · Eng. de Sustos', PROFESSOR: 'Corpo docente', SECRETARIA: 'Secretaria acadêmica' })[role] }
 
-function StudentView({ page, setPage, session, period, notify, setError }) {
+function StudentView({ page, setPage, session, period, periodError, periodLoading, notify, setError }) {
   const [classes, setClasses] = useState([])
   const [selected, setSelected] = useState([])
   const [alternatives, setAlternatives] = useState([])
   const [saved, setSaved] = useState(false)
   const [loading, setLoading] = useState(true)
   const open = period?.status === 'ABERTO'
+  const currentSemester = period?.semestre || SEMESTRE
   async function refresh() {
     setLoading(true); setError('')
     try {
       const [list, mine] = await Promise.all([
-        request(`/disciplinas?semestre=${SEMESTRE}`, { token: session.token }),
-        request(`/matriculas/minhas?semestre=${SEMESTRE}`, { token: session.token }).catch(() => []),
+        request(`/disciplinas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token }),
+        request(`/matriculas/minhas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token }).catch(() => []),
       ])
       setClasses(list)
       setSelected(mine.filter(item => item.tipo === 'PRIMEIRA_OPCAO').sort((a, b) => a.ordem - b.ordem).map(item => item.disciplinaId))
@@ -151,37 +160,44 @@ function StudentView({ page, setPage, session, period, notify, setError }) {
       setSaved(mine.length > 0)
     } catch (e) { setError(e.message) } finally { setLoading(false) }
   }
-  useEffect(() => { refresh() }, [session.token])
-  const chosen = useMemo(() => new Set([...selected, ...alternatives]), [selected, alternatives])
+  useEffect(() => { refresh() }, [session.token, currentSemester])
   function toggle(id, type) {
-    const list = type === 'main' ? selected : alternatives
-    const setter = type === 'main' ? setSelected : setAlternatives
-    if (list.includes(id)) setter(list.filter(value => value !== id))
-    else if (chosen.has(id)) return
-    else if (list.length < (type === 'main' ? 4 : 2)) setter([...list, id])
-    else notify(type === 'main' ? 'Você já escolheu quatro primeiras opções.' : 'Você pode escolher até duas alternativas.')
+    const isPrimary = selected.includes(id)
+    const isAlternative = alternatives.includes(id)
+    if (type === 'main') {
+      if (isPrimary) { setSelected(selected.filter(value => value !== id)); return }
+      if (selected.length >= 4) { notify('Você já escolheu quatro primeiras opções. Remova uma para trocar.'); return }
+      if (isAlternative) setAlternatives(alternatives.filter(value => value !== id))
+      setSelected([...selected, id])
+      return
+    }
+    if (isAlternative) { setAlternatives(alternatives.filter(value => value !== id)); return }
+    if (alternatives.length >= 2) { notify('Você já escolheu duas alternativas. Remova uma para trocar.'); return }
+    if (isPrimary) setSelected(selected.filter(value => value !== id))
+    setAlternatives([...alternatives, id])
   }
   async function save() {
     setError('')
     try {
-      await request(`/matriculas/minhas?semestre=${SEMESTRE}`, { token: session.token, method: 'PUT', body: JSON.stringify({ primeirasOpcoes: selected, alternativas }) })
+      await request(`/matriculas/minhas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token, method: 'PUT', body: JSON.stringify({ primeirasOpcoes: selected, alternativas }) })
       setSaved(true); notify('Suas opções foram salvas com sucesso!'); refresh()
     } catch (e) { setError(e.message) }
   }
   async function cancel() {
     setError('')
-    try { await request(`/matriculas/minhas?semestre=${SEMESTRE}`, { token: session.token, method: 'DELETE' }); setSelected([]); setAlternatives([]); setSaved(false); notify('Suas opções foram canceladas.') }
+    try { await request(`/matriculas/minhas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token, method: 'DELETE' }); setSelected([]); setAlternatives([]); setSaved(false); notify('Suas opções foram canceladas.') }
     catch (e) { setError(e.message) }
   }
   const selectedCourses = classes.filter(course => chosen.has(course.id))
   const primaryCourses = classes.filter(course => selected.includes(course.id))
   const alternativeCourses = classes.filter(course => alternatives.includes(course.id))
   if (loading) return <div className="loading-state">Abrindo as portas do campus…</div>
-  const welcome = <div className="welcome-row"><div><div className="eyebrow">PORTAL DO ALUNO · SEMESTRE {SEMESTRE}</div><h1>{page === 'Visão geral' ? `Olá, ${session.nome.split(' ')[0]}` : page}<span className="heading-dot">.</span></h1><p>{page === 'Visão geral' ? 'Seu próximo semestre começa com boas escolhas.' : page === 'Disciplinas' ? 'Consulte a oferta e organize suas preferências.' : 'Confira as disciplinas que você selecionou.'}</p></div><div className="welcome-badge"><span>✦</span><div><small>STATUS DA MATRÍCULA</small><strong>{saved ? 'Opções enviadas' : 'Aguardando escolhas'}</strong></div></div></div>
+  const welcome = <div className="welcome-row"><div><div className="eyebrow">PORTAL DO ALUNO · SEMESTRE {currentSemester}</div><h1>{page === 'Visão geral' ? `Olá, ${session.nome.split(' ')[0]}` : page}<span className="heading-dot">.</span></h1><p>{page === 'Visão geral' ? 'Seu próximo semestre começa com boas escolhas.' : page === 'Disciplinas' ? 'Consulte a oferta e organize suas preferências.' : 'Confira as disciplinas que você selecionou.'}</p></div><div className="welcome-badge"><span>✦</span><div><small>STATUS DA MATRÍCULA</small><strong>{saved ? 'Opções enviadas' : 'Aguardando escolhas'}</strong></div></div></div>
   if (page === 'Disciplinas') return <>
     {welcome}
-    <div className="catalog-toolbar"><div><strong>Catálogo 2026.2</strong><small>Escolha quatro primeiras opções e até duas alternativas.</small></div><div className="choice-count"><b>{selected.length}/4</b> principais <span>·</span> <b>{alternatives.length}/2</b> alternativas</div></div>
-    <div className="course-grid catalog-grid">{classes.map((course, index) => <CourseCard key={course.id} course={course} index={index} selected={selected.includes(course.id)} alternative={alternatives.includes(course.id)} disabled={!open} onSelect={() => toggle(course.id, 'main')} onAlternative={() => toggle(course.id, 'alt')} />)}{!classes.length && <div className="empty-state">Nenhuma disciplina disponível para este semestre.</div>}</div>
+    <div className="catalog-toolbar"><div><strong>Catálogo {currentSemester}</strong><small>Escolha quatro primeiras opções e até duas alternativas. Clique novamente para remover ou mudar a categoria.</small></div><div className="choice-count"><b>{selected.length}/4</b> principais <span>·</span> <b>{alternatives.length}/2</b> alternativas</div></div>
+    {!open && <div className="selection-notice"><strong>{periodLoading ? 'Verificando período de matrícula…' : 'Matrículas indisponíveis'}</strong><span>{periodLoading ? 'Aguarde enquanto consultamos a secretaria.' : periodError ? `Não foi possível consultar o período: ${periodError}` : 'O período está fechado. Peça à secretaria para abrir as matrículas.'}</span></div>}
+    <div className="course-grid catalog-grid">{classes.map((course, index) => <CourseCard key={course.id} course={course} index={index} selected={selected.includes(course.id)} alternative={alternatives.includes(course.id)} disabled={!open} onSelect={() => toggle(course.id, 'main')} onAlternative={() => toggle(course.id, 'alt')} />)}{!classes.length && <div className="empty-state">Nenhuma disciplina disponível para este semestre. Confira a conexão da API e peça à secretaria para cadastrar a oferta.</div>}</div>
     <div className="bottom-action"><div><strong>{selected.length}/4 primeiras opções <span>·</span> {alternatives.length}/2 alternativas</strong><small>{selected.length === 4 ? 'Pronto para salvar suas escolhas.' : `Faltam ${Math.max(0, 4 - selected.length)} escolhas principais.`}</small></div><div className="action-buttons"><button className="button button-quiet" disabled={!saved || !open} onClick={cancel}>Cancelar opções</button><button className="button button-primary" disabled={!open || selected.length !== 4} onClick={save}>{saved ? 'Atualizar escolhas' : 'Salvar escolhas'} <span>↗</span></button></div></div>
   </>
   if (page === 'Minhas opções') return <>
@@ -207,7 +223,7 @@ function CourseCard({ course, index, selected, alternative, disabled, onSelect, 
   return <article className={`course-card ${selected ? 'course-selected' : ''}`}>
     <div className={`course-art ${colors[index % colors.length]}`}><span className="course-art-shape">{art}</span><span className="course-code">{course.codigo}</span></div>
     <div className="course-body"><div className="course-meta"><span>{course.creditos} CRÉDITOS</span><span className="seat-count"><i /> {Math.max(0, course.capacidade - course.inscritos)} vagas</span></div><h3>{course.nome}</h3><p>{course.descricao || 'Uma nova aventura espera por você neste semestre.'}</p><div className="course-teacher">◉ <span>Docente da Universidade Monstros</span></div>
-      <div className="course-actions"><button className={`select-course ${selected ? 'chosen' : ''}`} disabled={disabled || alternative} onClick={onSelect}>{selected ? '✓ Primeira opção' : '＋ Escolher disciplina'}</button><button className={`alt-course ${alternative ? 'chosen-alt' : ''}`} disabled={disabled || selected} onClick={onAlternative}>{alternative ? '✓ Alternativa' : '＋ Alternativa'}</button></div>
+      <div className="course-actions"><button className={`select-course ${selected ? 'chosen' : ''}`} disabled={disabled} onClick={onSelect}>{selected ? '✓ Primeira opção' : alternative ? '↥ Primeira opção' : '＋ Escolher disciplina'}</button><button className={`alt-course ${alternative ? 'chosen-alt' : ''}`} disabled={disabled} onClick={onAlternative}>{alternative ? '✓ Alternativa' : selected ? '↥ Alternativa' : '＋ Alternativa'}</button></div>
     </div>
   </article>
 }

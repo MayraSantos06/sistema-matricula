@@ -21,4 +21,8 @@ public class PeriodoMatricula {
     public Instant getFim() { return fim; }
     public StatusPeriodo getStatus() { return status; }
     public void setStatus(StatusPeriodo status) { this.status = status; }
+    public boolean estaAbertoEm(Instant instante) {
+        return status == StatusPeriodo.ABERTO && inicio != null && fim != null
+                && !instante.isBefore(inicio) && !instante.isAfter(fim);
+    }
 }
