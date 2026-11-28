@@ -6,7 +6,7 @@ spring:
       uri: ${MONGODB_URI:mongodb://localhost:27017/universidade_monstros}
       auto-index-creation: true
 server:
-  port: ${PORT:8080}
+  port: ${PORT:60400}
 management:
   endpoints:
     web:

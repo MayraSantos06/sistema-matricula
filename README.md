@@ -217,7 +217,7 @@ npm install
 npm run dev
 ```
 
-Abra `http://localhost:5173`. A API fica em `http://localhost:8080`.
+Abra `http://localhost:5173`. A API fica em `http://localhost:60400`.
 
 ## Estrutura de pastas
 

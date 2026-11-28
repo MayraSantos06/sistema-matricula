@@ -1,6 +1,6 @@
 # API REST
 
-Base local: `http://localhost:8080/api`. Exceto pelo login, as rotas exigem `Authorization: Bearer <token>`. O token é obtido por `POST /auth/login` e expira após oito horas.
+Base local: `http://localhost:60400/api`. Exceto pelo login, as rotas exigem `Authorization: Bearer <token>`. O token é obtido por `POST /auth/login` e expira após oito horas.
 
 ## Login
 
