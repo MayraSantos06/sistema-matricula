@@ -22,19 +22,20 @@ function Brand({ compact = false }) {
   </div>
 }
 
-function InstitutionalHeader({ session, nav = [], page, setPage, logout }) {
+function InstitutionalHeader({ session, nav = [], page, setPage, logout, openInfo }) {
   const publicLinks = ['Sobre a MU', 'Admissão', 'Acadêmicos', 'Vida no campus', 'Loja MU']
   const links = session ? [...nav, 'Vida no campus', 'Loja MU'] : publicLinks
+  const utilityLinks = ['APPLY TO MU', 'ALUNOS', 'DOCENTES E FUNCIONÁRIOS', 'ALUMNI']
   return <>
-    <div className="utility-strip"><div className="site-width"><span>APPLY TO MU</span><span>ALUNOS</span><span>DOCENTES E FUNCIONÁRIOS</span><span>ALUMNI</span><span className="utility-right">MONSTROS UNIDOS · CAMPUS CENTRAL</span></div></div>
-    <header className="institution-masthead"><div className="site-width masthead-inner"><Brand /><div className="masthead-seal"><span>◉</span><div><strong>UNIVERSIDADE MONSTROS</strong><small>EXCELÊNCIA EM SUSTOS DESDE 1961</small></div></div>{session && <div className="account-stamp"><b>{session.nome}</b><small>{roleLabel(session.papel)}</small><button onClick={logout}>Sair ↗</button></div>}</div></header>
-    <nav className="legacy-nav"><div className="site-width legacy-links">{links.map((item, index) => session && nav.includes(item)
+    <div className="utility-strip"><div className="site-width">{utilityLinks.map(item => <button key={item} onClick={() => openInfo(item)}>{item}</button>)}<span className="utility-right">MONSTROS UNIDOS · CAMPUS CENTRAL</span></div></div>
+    <header className="institution-masthead"><div className="site-width masthead-inner"><button type="button" className="brand-home" aria-label="Voltar ao início" onClick={() => session ? setPage('Visão geral') : document.getElementById('portal-access')?.scrollIntoView({ behavior: 'smooth' })}><Brand /></button><div className="masthead-seal"><span>◉</span><div><strong>UNIVERSIDADE MONSTROS</strong><small>EXCELÊNCIA EM SUSTOS DESDE 1961</small></div></div>{session && <div className="account-stamp"><b>{session.nome}</b><small>{roleLabel(session.papel)}</small><button onClick={logout}>Sair ↗</button></div>}</div></header>
+    <nav className="legacy-nav"><div className="site-width legacy-links">{links.map(item => session && nav.includes(item)
       ? <button key={item} className={page === item ? 'selected' : ''} onClick={() => setPage(item)}>{item}</button>
-      : <span key={`${item}-${index}`}>{item}</span>)}</div></nav>
+      : <button key={item} onClick={() => openInfo(item)}>{item}</button>)}</div></nav>
   </>
 }
 
-function CampusRails({ nav, page, setPage, role, notify }) {
+function CampusRails({ nav, page, setPage, openInfo }) {
   const events = [
     { tag: 'HOJE · 19H', title: 'Noite de cinema', text: 'O Mundo dos Monstros no auditório MU.' },
     { tag: 'AMANHÃ · 9H', title: 'Feira de estágios', text: 'Encontre sua próxima grande oportunidade.' },
@@ -44,15 +45,24 @@ function CampusRails({ nav, page, setPage, role, notify }) {
     <aside className="campus-left-rail">
       <div className="rail-heading">ACESSO RÁPIDO</div>
       <div className="rail-menu">{nav.map((item, i) => <button key={item} className={page === item ? 'current' : ''} onClick={() => setPage(item)}><span>{['▣', '◈', '✦', '▤'][i % 4]}</span>{item}</button>)}</div>
-      <article className="rail-promo promo-store"><small>LOJA DA MU</small><strong>Mostre suas<br />cores.</strong><span>CAMISETAS · CANECAS · MAIS</span></article>
-      <article className="rail-promo promo-history"><small>HISTÓRIA DA MU</small><strong>Uma tradição<br />monstruosa.</strong><button onClick={() => notify('A Universidade Monstros forma talentos desde 1961.')}>Conheça o campus ↗</button></article>
+      <article className="rail-promo promo-store"><small>LOJA DA MU</small><strong>Mostre suas<br />cores.</strong><span>CAMISETAS · CANECAS · MAIS</span><button onClick={() => openInfo('Loja MU')}>Visitar a loja ↗</button></article>
+      <article className="rail-promo promo-history"><small>HISTÓRIA DA MU</small><strong>Uma tradição<br />monstruosa.</strong><button onClick={() => openInfo('História da MU')}>Conheça o campus ↗</button></article>
       <div className="rail-note"><b>VOCÊ SABIA?</b><p>As portas do campus levam a mais de mil mundos possíveis.</p></div>
     </aside>
-    <aside className="events-rail"><div className="events-heading">EVENTOS DA MU</div>{events.map(event => <article className="event-card" key={event.title}><small>{event.tag}</small><strong>{event.title}</strong><p>{event.text}</p></article>)}<article className="event-promo"><span>◉</span><small>VIDA NO CAMPUS</small><strong>Encontre<br />sua turma.</strong><button onClick={() => notify('Confira as opções no menu acadêmico.')}>Ver atividades ↗</button></article><div className="event-footer">AGENDA COMPLETA <span>→</span></div></aside>
+    <aside className="events-rail"><div className="events-heading">EVENTOS DA MU</div>{events.map(event => <button className="event-card event-card-button" key={event.title} onClick={() => openInfo(event.title, event.text)}><small>{event.tag}</small><strong>{event.title}</strong><p>{event.text}</p></button>)}<article className="event-promo"><span>◉</span><small>VIDA NO CAMPUS</small><strong>Encontre<br />sua turma.</strong><button onClick={() => openInfo('Vida no campus')}>Ver atividades ↗</button></article><button className="event-footer" onClick={() => openInfo('Agenda completa', 'Noite de cinema · hoje às 19h. Feira de estágios · amanhã às 9h. Rali das fraternidades · sexta às 16h.')}>AGENDA COMPLETA <span>→</span></button></aside>
   </>
 }
 
-function Login({ onLogin }) {
+function InfoDialog({ info, onClose }) {
+  if (!info) return null
+  return <div className="modal-backdrop" onClick={onClose}><section className="manage-modal info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-title" onClick={event => event.stopPropagation()}>
+    <button type="button" className="modal-close" aria-label="Fechar" onClick={onClose}>×</button>
+    <div className="eyebrow">UNIVERSIDADE MONSTROS · CAMPUS CENTRAL</div><h2 id="info-title">{info.title}</h2><p>{info.description}</p>
+    <button type="button" className="button button-primary" onClick={onClose}>Entendi</button>
+  </section></div>
+}
+
+function Login({ onLogin, openInfo }) {
   const [email, setEmail] = useState('mike@monstros.edu')
   const [senha, setSenha] = useState('mike2026')
   const [erro, setErro] = useState('')
@@ -64,7 +74,7 @@ function Login({ onLogin }) {
     finally { setCarregando(false) }
   }
   return <main className="login-shell">
-    <InstitutionalHeader />
+    <InstitutionalHeader openInfo={openInfo} />
     <div className="login-decoration deco-one" /><div className="login-decoration deco-two" />
     <section className="login-card" id="portal-access">
       <div className="eyebrow"><span className="status-dot" /> PORTAL ACADÊMICO · 2026.2</div>
@@ -97,14 +107,30 @@ function App() {
   })
   const [page, setPage] = useState('Visão geral')
   const [toast, setToast] = useState('')
+  const [info, setInfo] = useState(null)
+  function openInfo(title, description) {
+    const content = description || ({
+      'Sobre a MU': 'A Universidade Monstros é referência na formação de profissionais da área de sustos, com tradição desde 1961.',
+      'Admissão': 'As informações de ingresso e matrícula são oferecidas pela secretaria acadêmica. Entre no portal para consultar sua situação.',
+      'Acadêmicos': 'No portal, alunos consultam disciplinas e opções; professores acessam suas turmas; a secretaria administra cursos e períodos.',
+      'Vida no campus': 'O campus reúne eventos, atividades estudantis, cinema, feiras e tradições das fraternidades.',
+      'Loja MU': 'A loja do campus reúne produtos oficiais da Universidade Monstros, como camisetas, canecas e lembranças.',
+      'História da MU': 'Desde 1961, a Universidade Monstros prepara talentos para transformar energia monstruosa em grandes sustos.',
+      'APPLY TO MU': 'Para informações de ingresso, consulte a secretaria acadêmica ou entre no portal da universidade.',
+      'ALUNOS': 'O portal do aluno permite consultar disciplinas, selecionar opções e acompanhar a matrícula.',
+      'DOCENTES E FUNCIONÁRIOS': 'Professores consultam suas turmas. A secretaria gerencia pessoas, cursos, disciplinas e períodos.',
+      'ALUMNI': 'A comunidade de ex-alunos mantém viva a tradição da Universidade Monstros no mundo todo.',
+    })[title] || 'Consulte a secretaria acadêmica para mais informações sobre esta atividade.'
+    setInfo({ title, description: content })
+  }
   function login(data) { localStorage.setItem('um-session', JSON.stringify(data)); setSession(data) }
   function logout() { localStorage.removeItem('um-session'); setSession(null) }
   function notify(message) { setToast(message); window.setTimeout(() => setToast(''), 3600) }
-  if (!session) return <Login onLogin={login} />
-  return <Workspace session={session} page={page} setPage={setPage} logout={logout} notify={notify} toast={toast} />
+  if (!session) return <><Login onLogin={login} openInfo={openInfo} /><InfoDialog info={info} onClose={() => setInfo(null)} /></>
+  return <><Workspace session={session} page={page} setPage={setPage} logout={logout} notify={notify} toast={toast} openInfo={openInfo} /><InfoDialog info={info} onClose={() => setInfo(null)} /></>
 }
 
-function Workspace({ session, page, setPage, logout, notify, toast }) {
+function Workspace({ session, page, setPage, logout, notify, toast, openInfo }) {
   const [period, setPeriod] = useState(null)
   const [periodError, setPeriodError] = useState('')
   const [periodLoading, setPeriodLoading] = useState(true)
@@ -119,11 +145,11 @@ function Workspace({ session, page, setPage, logout, notify, toast }) {
   }, [session.token])
   const nav = role === 'ALUNO' ? ['Visão geral', 'Disciplinas', 'Minhas opções'] : role === 'PROFESSOR' ? ['Visão geral', 'Minhas turmas'] : ['Visão geral', 'Cursos e disciplinas', 'Pessoas', 'Períodos']
   return <div className="app-shell">
-    <InstitutionalHeader session={session} nav={nav} page={page} setPage={item => { setPage(item); setError('') }} logout={logout} />
+    <InstitutionalHeader session={session} nav={nav} page={page} setPage={item => { setPage(item); setError('') }} logout={logout} openInfo={openInfo} />
     <main className="classic-page site-width">
       <div className="classic-breadcrumb"><span>INÍCIO</span> / PORTAL ACADÊMICO / {page.toUpperCase()} <b>SEMESTRE {period?.semestre || SEMESTRE}</b></div>
       <div className="portal-columns">
-        <CampusRails nav={nav} page={page} setPage={item => { setPage(item); setError('') }} role={role} notify={notify} />
+        <CampusRails nav={nav} page={page} setPage={item => { setPage(item); setError('') }} openInfo={openInfo} />
         <section className="content-wrap portal-center">
           {error && <div className="alert alert-error">{error}</div>}
           {role === 'ALUNO' && <StudentView page={page} setPage={setPage} session={session} period={period} periodError={periodError} periodLoading={periodLoading} notify={notify} setError={setError} />}
