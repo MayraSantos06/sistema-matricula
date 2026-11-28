@@ -93,9 +93,7 @@ function Login({ onLogin, openInfo }) {
       </div>
     </section>
     <aside className="login-aside">
-      <img className="login-campus-image" src="/uniMonstro.jpg" alt="Prédio principal da Universidade Monstros" />
-      <div className="aside-copy"><span>UMA UNIVERSIDADE</span><h2>fora do<br />comum.</h2><p>Descubra suas disciplinas, encontre sua turma e faça parte de algo monstruoso.</p></div>
-      <div className="aside-footer"><span>MONSTROS UNIDOS, CAMPUS CENTRAL</span><span>DESDE 1961</span></div>
+      <img className="login-campus-image" src="/campus-hd.jpg" alt="Vista aérea do campus da Universidade Monstros" />
     </aside>
   </main>
 }
