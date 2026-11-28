@@ -60,7 +60,16 @@ public class SecretariaController {
     @PostMapping("/periodos") @ResponseStatus(HttpStatus.CREATED)
     public PeriodoMatricula abrirPeriodo(@Valid @RequestBody PeriodoCriacaoRequisicao req) {
         if (!req.fim().isAfter(req.inicio())) throw new ErroDeDominio(HttpStatus.BAD_REQUEST, "O fim deve ocorrer depois do início.");
-        if (periodos.findBySemestre(req.semestre()).isPresent()) throw new ErroDeDominio(HttpStatus.CONFLICT, "Já existe período para este semestre.");
+        var existente = periodos.findBySemestre(req.semestre());
+        if (existente.isPresent()) {
+            PeriodoMatricula periodo = existente.get();
+            if (periodo.estaAbertoEm(java.time.Instant.now()))
+                throw new ErroDeDominio(HttpStatus.CONFLICT, "Este período já está aberto.");
+            periodo.setInicio(req.inicio());
+            periodo.setFim(req.fim());
+            periodo.setStatus(StatusPeriodo.ABERTO);
+            return periodos.save(periodo);
+        }
         return periodos.save(new PeriodoMatricula(req.semestre(), req.inicio(), req.fim(), StatusPeriodo.ABERTO));
     }
     @PostMapping("/periodos/{semestre}/encerrar")
