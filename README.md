@@ -107,15 +107,9 @@ classDiagram
     +String email
     +String senhaHash
     +Papel papel
-  }
-  class Aluno {
-    +String matricula
+    +String identificadorAcademico
     +String cursoId
   }
-  class Professor {
-    +String registro
-  }
-  class Secretaria
   class Curso {
     +String id
     +String nome
@@ -128,6 +122,10 @@ classDiagram
     +String nome
     +int creditos
     +int capacidade
+    +List~String~ diasSemana
+    +String horarioInicio
+    +String horarioFim
+    +boolean ativa
     +String professorId
     +String cursoId
   }
@@ -142,17 +140,41 @@ classDiagram
     +String id
     +String alunoId
     +String disciplinaId
+    +String semestre
     +int ordem
     +TipoOpcao tipo
     +StatusInscricao status
   }
-  Usuario <|-- Aluno
-  Usuario <|-- Professor
-  Usuario <|-- Secretaria
+  class Papel {
+    <<enumeration>>
+    ALUNO
+    PROFESSOR
+    SECRETARIA
+  }
+  class TipoOpcao {
+    <<enumeration>>
+    PRIMEIRA_OPCAO
+    ALTERNATIVA
+  }
+  class StatusPeriodo {
+    <<enumeration>>
+    ABERTO
+    ENCERRADO
+  }
+  class StatusInscricao {
+    <<enumeration>>
+    PENDENTE
+    CONFIRMADA
+    ALTERNATIVA
+    CANCELADA
+    DISCIPLINA_CANCELADA
+  }
+  Usuario --> Papel
+  PeriodoMatricula --> StatusPeriodo
   Curso "1" --> "*" Disciplina : compõe
-  Professor "1" --> "*" Disciplina : ministra
+  Usuario "1" --> "*" Disciplina : professorId
   PeriodoMatricula "1" --> "*" Inscricao : recebe
-  Aluno "1" --> "*" Inscricao : solicita
+  Usuario "1" --> "*" Inscricao : alunoId
   Disciplina "1" --> "*" Inscricao : recebe
 ```
 
@@ -213,7 +235,7 @@ notepad backend\.env
 | Professor (Sulley) | `sulley@monstros.edu` | `sulley2026` |
 | Secretaria (Roz) | `secretaria@monstros.edu` | `roz2026` |
 
-No modo demo, cinco alunos recebem opções principais distribuídas pelas seis turmas iniciais. Assim, as disciplinas alcançam o mínimo de três inscritos e Mike pode conferir uma grade confirmada depois do encerramento.
+No modo demo, seis alunos (incluindo Mike) recebem opções principais distribuídas pelas seis turmas iniciais. Assim, as disciplinas alcançam o mínimo de três inscritos e Mike pode conferir uma grade confirmada depois do encerramento.
 
 Essas credenciais são apenas para desenvolvimento local. Não habilite o modo demo em produção.
 

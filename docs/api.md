@@ -14,7 +14,7 @@ Base local: `http://localhost:60400/api`. Exceto pelo login, as rotas exigem `Au
 
 | Método | Rota | Uso |
 |---|---|---|
-| `GET` | `/disciplinas?semestre=2026.2` | Consultar oferta e vagas. |
+| `GET` | `/disciplinas?semestre=2026.2` | Consultar oferta, vagas, dias e horários das turmas. |
 | `GET` | `/matriculas/minhas?semestre=2026.2` | Consultar próprias opções. |
 | `PUT` | `/matriculas/minhas?semestre=2026.2` | Salvar quatro primeiras opções e até duas alternativas. |
 | `DELETE` | `/matriculas/minhas?semestre=2026.2` | Cancelar escolhas durante o período aberto. |
@@ -43,10 +43,13 @@ As rotas a seguir exigem papel `SECRETARIA`.
 |---|---|---|
 | `GET`, `POST` | `/secretaria/usuarios` | Listar pessoas (sem hashes) e criar conta. |
 | `GET`, `POST` | `/secretaria/cursos` | Listar e cadastrar cursos. |
-| `GET`, `POST` | `/secretaria/disciplinas` | Listar e cadastrar disciplinas vinculadas a curso e professor. |
+| `GET`, `POST` | `/secretaria/disciplinas` | Listar e cadastrar disciplinas vinculadas a curso e professor, com dias e horários. |
+| `PUT` | `/secretaria/disciplinas/{id}/professor` | Alocar um professor à turma. |
 | `POST` | `/secretaria/periodos` | Criar período aberto. |
 | `POST` | `/secretaria/periodos/{semestre}/encerrar` | Processar turmas e avisos de cobrança. |
 | `GET` | `/periodos/atual` | Consultar o período aberto. |
+
+O calendário não possui uma rota separada: a interface combina disciplinas com seus dias/horários e as inscrições do aluno (`CONFIRMADA`). Ele fica disponível na navegação do aluno depois do fechamento do período.
 
 ## Caminho de uma matrícula
 

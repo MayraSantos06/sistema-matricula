@@ -21,6 +21,7 @@
 - Como aluno, quero alterar ou cancelar minhas escolhas enquanto o período estiver aberto.
 - Como aluno, quero ver vagas disponíveis e o estado de cada disciplina para tomar decisões informadas.
 - Como aluno, quero receber confirmação do envio e saber se minha inscrição foi aceita, ficou como alternativa ou não foi contemplada.
+- Como aluno, quero consultar minha grade e o calendário semanal com dias e horários depois do encerramento das matrículas.
 
 ### Professor
 
@@ -30,6 +31,7 @@
 ### Secretaria
 
 - Como funcionário da secretaria, quero cadastrar cursos, disciplinas, docentes e alunos para manter o currículo correto.
+- Como funcionário da secretaria, quero informar os dias e horários de cada turma para que alunos e professores consultem a agenda correta.
 - Como funcionário da secretaria, quero definir e abrir o período de matrícula para controlar quando os alunos podem fazer alterações.
 - Como funcionário da secretaria, quero fechar o período para confirmar as turmas com pelo menos três inscritos e cancelar as demais.
 - Como funcionário da secretaria, quero que a capacidade de 60 alunos seja respeitada e novas inscrições sejam impedidas quando as vagas acabarem.

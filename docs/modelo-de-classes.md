@@ -4,14 +4,12 @@ O diagrama Mermaid do README apresenta as entidades principais e suas associaç�
 
 | Classe | Responsabilidade |
 |---|---|
-| `Usuario` | Identidade, credenciais protegidas e papel de acesso. |
-| `Aluno` | Dados acadêmicos do aluno e vínculo com curso. |
-| `Professor` | Identificação docente e disciplinas ministradas. |
-| `Secretaria` | Representação do papel administrativo. |
-| `Curso` | Nome, carga de créditos e disciplinas do currículo. |
-| `Disciplina` | Código, créditos, docente, capacidade e situação no semestre. |
-| `PeriodoMatricula` | Datas de início/fim e estado do período. |
-| `Inscricao` | Preferência do aluno por disciplina, ordem e estado de processamento. |
+| `Usuario` | Identidade, credenciais protegidas, papel (`ALUNO`, `PROFESSOR` ou `SECRETARIA`) e identificador acadêmico. Os perfis são valores do enum `Papel`, não subclasses Java separadas. |
+| `Curso` | Nome, total de créditos e IDs das disciplinas que compõem o currículo. |
+| `Disciplina` | Código, semestre, créditos, professor, curso, capacidade, estado da oferta e dias/horários da turma. |
+| `PeriodoMatricula` | Semestre, datas de início/fim e estado do período. |
+| `Inscricao` | Vínculo do aluno com disciplina e semestre, ordem da opção, tipo e estado de processamento. |
+| `Papel`, `TipoOpcao`, `StatusPeriodo`, `StatusInscricao` | Enums usados na autorização, preferência e processamento da matrícula. |
 
 ## Serviços de aplicação
 
@@ -19,9 +17,10 @@ O diagrama Mermaid do README apresenta as entidades principais e suas associaç�
 - `MatriculaService`: valida janela de matrícula, preferências e capacidade.
 - `FechamentoSemestreService`: aplica mínimo de três alunos e máximo de 60.
 - `CobrancaGateway`: porta substituível para comunicar disciplinas confirmadas.
-- `ConsultaTurmaService`: restringe a consulta de alunos ao professor responsável.
+- `ProfessorController`: restringe a consulta da lista de alunos ao professor responsável.
+- `SecretariaController`: cadastra cursos, disciplinas e usuários, aloca docentes e controla períodos.
 
-Cada documento `Disciplina` guarda `cursoId` e `professorId`; `Curso.disciplinasIds` mantém a lista das disciplinas vinculadas. O cadastro da secretaria atualiza os dois lados dessa associação.
+Cada documento `Disciplina` guarda `cursoId` e `professorId`; `Curso.disciplinasIds` mantém a lista das disciplinas vinculadas. O cadastro da secretaria atualiza os dois lados dessa associação. A turma também guarda dias da semana e horários de início e fim, que alimentam a grade e o calendário do aluno após o fechamento.
 
 ## Persistência
 
