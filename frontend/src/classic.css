@@ -154,7 +154,7 @@ button,input,select{font-family:Arial,sans-serif}
 .empty-state,.loading-state{border-radius:0;border-color:#bfc7cb;font:11px Georgia,serif}
 .page-footer,.classic-footer{height:34px;flex:0 0 34px;margin-top:12px;background:#164e70;color:#e7eff1;padding:0 max(12px,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;font:10px Arial,sans-serif;letter-spacing:.06em}
 .classic-footer b{color:#b7d9e3}
-.login-shell{min-height:100vh;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:25px 77px 38px minmax(470px,1fr);background:#f3f3ef;overflow:auto}
+.login-shell{min-height:100vh;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:77px 38px minmax(470px,1fr);background:#f3f3ef;overflow:auto}
 .login-shell>.institution-masthead,.login-shell>.legacy-nav{grid-column:1/-1}
 .login-card{width:100%;max-width:610px;margin:0 auto;padding:34px clamp(22px,5vw,64px);align-self:center}
 .login-card h1{font:500 clamp(32px,3vw,43px)/1.02 Georgia,'Times New Roman',serif;letter-spacing:-.03em;color:#164b6b;margin:13px 0 9px}

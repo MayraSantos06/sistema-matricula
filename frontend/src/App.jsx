@@ -89,10 +89,29 @@ function Login({ onLogin, openInfo }) {
   </main>
 }
 
+function tokenExpiration(token) {
+  const segment = token?.split('.')[1]
+  if (!segment) return Number.NaN
+  let encoded = segment.replace(/-/g, '+').replace(/_/g, '/')
+  encoded += '='.repeat((4 - encoded.length % 4) % 4)
+  const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0))
+  const claims = JSON.parse(new TextDecoder().decode(bytes))
+  return Number(claims.exp) * 1000
+}
+
+function restoreSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('um-session'))
+    if (!saved?.token || !saved?.papel || tokenExpiration(saved.token) <= Date.now()) throw new Error('Sessão inválida ou expirada')
+    return saved
+  } catch {
+    localStorage.removeItem('um-session')
+    return null
+  }
+}
+
 function App() {
-  const [session, setSession] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('um-session')) } catch { return null }
-  })
+  const [session, setSession] = useState(restoreSession)
   const [page, setPage] = useState('Visão geral')
   const [toast, setToast] = useState('')
   const [info, setInfo] = useState(null)
@@ -113,6 +132,13 @@ function App() {
   }
   function login(data) { localStorage.setItem('um-session', JSON.stringify(data)); setSession(data) }
   function logout() { localStorage.removeItem('um-session'); setSession(null) }
+  useEffect(() => {
+    if (!session?.token) return
+    const expiration = tokenExpiration(session.token)
+    if (!Number.isFinite(expiration) || expiration <= Date.now()) { logout(); return }
+    const timeout = window.setTimeout(logout, expiration - Date.now())
+    return () => window.clearTimeout(timeout)
+  }, [session?.token])
   function notify(message) { setToast(message); window.setTimeout(() => setToast(''), 3600) }
   if (!session) return <><Login onLogin={login} openInfo={openInfo} /><InfoDialog info={info} onClose={() => setInfo(null)} /></>
   return <><Workspace session={session} page={page} setPage={setPage} logout={logout} notify={notify} toast={toast} openInfo={openInfo} /><InfoDialog info={info} onClose={() => setInfo(null)} /></>
