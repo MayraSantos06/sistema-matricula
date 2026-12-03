@@ -1,0 +1,1 @@
+export default function Stat({ icon, label, value, foot, accent }) { return <div className="stat-card"><span className={`stat-icon ${accent}`}>{icon}</span><div className="stat-label">{label}</div><div className="stat-value">{value}</div><div className="stat-foot">{foot}</div></div> }

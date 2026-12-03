@@ -6,9 +6,11 @@
 
 ## Índice
 
+- [Status do projeto](#status-do-projeto)
 - [Links úteis](#links-úteis)
 - [Sobre o projeto](#sobre-o-projeto)
 - [Funcionalidades](#funcionalidades-principais)
+- [Histórias de usuário](#histórias-de-usuário)
 - [Tecnologias](#tecnologias-utilizadas)
 - [Arquitetura](#arquitetura)
 - [Instalação e execução](#instalação-e-execução)
@@ -17,6 +19,10 @@
 - [Testes](#testes)
 - [Documentação](#documentação)
 - [Autores e contribuição](#autores-e-contribuição)
+
+## Status do projeto
+
+Protótipo acadêmico funcional para apresentação do Laboratório 03. Os principais fluxos estão implementados; a notificação de cobrança é simulada por um adaptador que registra o evento no log da API.
 
 ## Links úteis
 
@@ -46,6 +52,28 @@ O tema é lúdico; as regras de negócio são as do enunciado: quatro disciplina
 - Navegação do aluno ajustada ao período: opções durante as inscrições; grade e calendário após o encerramento.
 
 O adaptador de cobrança deste protótipo registra a notificação no log da API. Para conectar um sistema externo real, substitua a implementação de `CobrancaGateway` pelo cliente fornecido por esse sistema.
+
+## Histórias de usuário
+
+### Aluno
+
+- Como aluno, quero entrar com meu usuário e senha para acessar minhas funções acadêmicas.
+- Como aluno, quero consultar as disciplinas e vagas do semestre para planejar minha matrícula.
+- Como aluno, quero selecionar quatro primeiras opções e até duas alternativas.
+- Como aluno, quero alterar ou cancelar minhas opções enquanto o período estiver aberto.
+- Como aluno, quero acompanhar o resultado do fechamento e consultar minha grade e calendário com dias e horários.
+
+### Professor
+
+- Como professor, quero consultar as turmas atribuídas a mim.
+- Como professor, quero ver os alunos confirmados em cada turma para preparar as aulas.
+
+### Secretaria
+
+- Como secretaria, quero cadastrar cursos, disciplinas, alunos e professores.
+- Como secretaria, quero definir docente, dias e horários para cada turma.
+- Como secretaria, quero abrir e encerrar períodos de matrícula e processar as turmas conforme as regras.
+- Como secretaria, quero que o sistema notifique a cobrança sobre as disciplinas confirmadas.
 
 ## Tecnologias utilizadas
 
@@ -89,13 +117,16 @@ flowchart LR
   aluno --> verCurriculo((Consultar currículo))
   aluno --> matricular((Escolher disciplinas))
   aluno --> cancelar((Alterar ou cancelar escolhas))
+  aluno --> consultarGrade((Consultar grade e calendário))
   professor[Professor] --> login
   professor --> consultarTurma((Consultar alunos da turma))
   secretaria[Secretaria] --> login
   secretaria --> gerir((Gerenciar cursos, disciplinas e usuários))
+  secretaria --> alocar((Alocar docentes e horários))
   secretaria --> abrir((Abrir período de matrícula))
   secretaria --> fechar((Fechar período e processar turmas))
-  fechar --> cobrar((Notificar sistema de cobranças))
+  fechar --> cobrar((Enviar notificação de cobrança))
+  cobrar --> financeiro[Sistema de cobranças]
 ```
 
 ### Modelo de classes
@@ -115,12 +146,14 @@ classDiagram
     +String id
     +String nome
     +int creditos
-    +List~String~ disciplinas
+    +List~String~ disciplinasIds
   }
   class Disciplina {
     +String id
+    +String semestre
     +String codigo
     +String nome
+    +String descricao
     +int creditos
     +int capacidade
     +List~String~ diasSemana
@@ -145,6 +178,7 @@ classDiagram
     +int ordem
     +TipoOpcao tipo
     +StatusInscricao status
+    +Instant criadaEm
   }
   class Papel {
     <<enumeration>>
@@ -159,6 +193,7 @@ classDiagram
   }
   class StatusPeriodo {
     <<enumeration>>
+    RASCUNHO
     ABERTO
     ENCERRADO
   }
@@ -179,7 +214,9 @@ classDiagram
   Disciplina "1" --> "*" Inscricao : recebe
 ```
 
-Regras detalhadas e histórias de usuário estão em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md). O diagrama de classes e decisões de modelagem estão em [`docs/modelo-de-classes.md`](docs/modelo-de-classes.md). As rotas e os exemplos de requisição estão em [`docs/api.md`](docs/api.md).
+As histórias de usuário também estão detalhadas em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md). O diagrama de classes e as decisões de modelagem estão em [`docs/modelo-de-classes.md`](docs/modelo-de-classes.md). As rotas e os exemplos de requisição estão em [`docs/api.md`](docs/api.md).
+
+As versões anteriores dos diagramas mantidos neste README podem ser consultadas no [histórico de commits do arquivo](https://github.com/MayraSantos06/sistema-matricula/commits/main/README.md).
 
 ## Instalação e execução
 
