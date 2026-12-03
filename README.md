@@ -240,7 +240,15 @@ Em desenvolvimento. Capturas de tela serão adicionadas após a execução do pr
 
 ## Testes
 
-Os cenários essenciais estão descritos em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md). A suíte automatizada será acrescentada durante a implementação.
+Os testes unitários do back-end usam JUnit 5 e Mockito e cobrem autenticação, validação e gravação de opções de matrícula, cancelamento em período fechado, encerramento do semestre, quantidade mínima de alunos e uso de alternativas.
+
+Para executar a suíte no Windows, na pasta raiz do repositório, rode:
+
+```powershell
+.\mvnw.cmd -f backend\pom.xml test
+```
+
+Os cenários funcionais e as regras de negócio estão descritos em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md).
 
 ## Documentação
 
