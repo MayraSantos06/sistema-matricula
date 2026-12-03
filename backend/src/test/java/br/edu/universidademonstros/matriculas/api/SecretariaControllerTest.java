@@ -14,6 +14,7 @@ import br.edu.universidademonstros.matriculas.dominio.Usuario;
 import br.edu.universidademonstros.matriculas.repositorio.CursoRepository;
 import br.edu.universidademonstros.matriculas.repositorio.DisciplinaRepository;
 import br.edu.universidademonstros.matriculas.repositorio.InscricaoRepository;
+import br.edu.universidademonstros.matriculas.repositorio.NotificacaoCobrancaRepository;
 import br.edu.universidademonstros.matriculas.repositorio.PeriodoMatriculaRepository;
 import br.edu.universidademonstros.matriculas.repositorio.UsuarioRepository;
 import br.edu.universidademonstros.matriculas.servico.ErroDeDominio;
@@ -40,6 +41,7 @@ class SecretariaControllerTest {
     @Mock private CursoRepository cursos;
     @Mock private PeriodoMatriculaRepository periodos;
     @Mock private InscricaoRepository inscricoes;
+    @Mock private NotificacaoCobrancaRepository notificacoesCobranca;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private FechamentoSemestreService fechamento;
 
@@ -100,6 +102,6 @@ class SecretariaControllerTest {
 
     private SecretariaController controller() {
         return new SecretariaController(usuarios, disciplinas, cursos, periodos, inscricoes,
-                passwordEncoder, fechamento);
+                passwordEncoder, fechamento, notificacoesCobranca);
     }
 }

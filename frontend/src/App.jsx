@@ -155,7 +155,7 @@ function Workspace({ session, page, setPage, logout, notify, toast, openInfo }) 
   const matriculasAbertas = period?.status === 'ABERTO'
   const nav = role === 'ALUNO'
     ? matriculasAbertas ? ['Visão geral', 'Disciplinas', 'Minhas opções'] : ['Visão geral', 'Minha grade', 'Calendário']
-    : role === 'PROFESSOR' ? ['Visão geral', 'Minhas turmas'] : ['Visão geral', 'Cursos e disciplinas', 'Pessoas', 'Períodos']
+    : role === 'PROFESSOR' ? ['Visão geral', 'Minhas turmas'] : ['Visão geral', 'Cursos e disciplinas', 'Pessoas', 'Períodos', 'Cobranças']
   useEffect(() => {
     if (role === 'ALUNO' && !periodLoading && !matriculasAbertas && ['Disciplinas', 'Minhas opções'].includes(page)) setPage('Minha grade')
     if (role === 'ALUNO' && matriculasAbertas && ['Minha grade', 'Calendário'].includes(page)) setPage('Disciplinas')

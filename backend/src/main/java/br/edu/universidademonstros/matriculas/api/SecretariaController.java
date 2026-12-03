@@ -24,13 +24,15 @@ public class SecretariaController {
     private final CursoRepository cursos;
     private final PeriodoMatriculaRepository periodos;
     private final InscricaoRepository inscricoes;
+    private final NotificacaoCobrancaRepository notificacoesCobranca;
     private final PasswordEncoder passwordEncoder;
     private final FechamentoSemestreService fechamento;
     public SecretariaController(UsuarioRepository usuarios, DisciplinaRepository disciplinas, CursoRepository cursos,
             PeriodoMatriculaRepository periodos, InscricaoRepository inscricoes, PasswordEncoder passwordEncoder,
-            FechamentoSemestreService fechamento) {
+            FechamentoSemestreService fechamento, NotificacaoCobrancaRepository notificacoesCobranca) {
         this.usuarios = usuarios; this.disciplinas = disciplinas; this.cursos = cursos; this.periodos = periodos;
         this.inscricoes = inscricoes; this.passwordEncoder = passwordEncoder; this.fechamento = fechamento;
+        this.notificacoesCobranca = notificacoesCobranca;
     }
 
     @GetMapping("/usuarios") public List<UsuarioResumo> usuarios() {
@@ -112,6 +114,13 @@ public class SecretariaController {
     @PostMapping("/periodos/{semestre}/encerrar")
     public Map<String, Object> encerrar(@PathVariable String semestre) { return fechamento.encerrar(semestre); }
 
+    @GetMapping("/cobrancas/notificacoes")
+    public List<NotificacaoCobrancaResposta> notificacoesCobranca(@RequestParam String semestre) {
+        return notificacoesCobranca.findBySemestreOrderByEnviadaEmDesc(semestre).stream()
+                .map(n -> new NotificacaoCobrancaResposta(n.getId(), n.getSemestre(), n.getAlunoId(), n.getDisciplinasIds(), n.getEnviadaEm()))
+                .toList();
+    }
+
     private String proximoCodigoDisciplina() {
         int ultimoCodigo = disciplinas.findAll().stream().map(Disciplina::getCodigo)
                 .filter(codigo -> codigo != null && codigo.matches("MON\\d+"))
@@ -124,4 +133,6 @@ public class SecretariaController {
             int creditos, String professorId, String cursoId, int capacidade, boolean ativa,
             List<String> diasSemana, String horarioInicio, String horarioFim, long inscritos) { }
     public record ProfessorAlocacaoRequisicao(@jakarta.validation.constraints.NotBlank String professorId) { }
+    public record NotificacaoCobrancaResposta(String id, String semestre, String alunoId, List<String> disciplinasIds,
+            java.time.Instant enviadaEm) { }
 }

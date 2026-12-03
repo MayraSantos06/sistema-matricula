@@ -9,6 +9,7 @@ O diagrama Mermaid do README apresenta as entidades principais e suas associaç�
 | `Disciplina` | Código, semestre, créditos, professor, curso, capacidade, estado da oferta e dias/horários da turma. |
 | `PeriodoMatricula` | Semestre, datas de início/fim e estado do período. |
 | `Inscricao` | Vínculo do aluno com disciplina e semestre, ordem da opção, tipo e estado de processamento. |
+| `NotificacaoCobranca` | Evento demonstrativo de cobrança por aluno e semestre, com disciplinas confirmadas e data do envio. |
 | `Papel`, `TipoOpcao`, `StatusPeriodo`, `StatusInscricao` | Enums usados na autorização, preferência e processamento da matrícula. |
 
 ## Serviços de aplicação
@@ -16,11 +17,14 @@ O diagrama Mermaid do README apresenta as entidades principais e suas associaç�
 - `AutenticacaoService`: valida credenciais e emite token.
 - `MatriculaService`: valida janela de matrícula, preferências e capacidade.
 - `FechamentoSemestreService`: aplica mínimo de três alunos e máximo de 60.
-- `CobrancaGateway`: porta substituível para comunicar disciplinas confirmadas.
+- `CobrancaGateway`: porta chamada pelo fechamento para notificar as disciplinas confirmadas; `CobrancaGatewayMongo` persiste o evento em `notificacoes_cobranca` e permite visualizar os envios na aba da Secretaria.
+- `NotificacaoCobrancaRepository`: consulta e atualiza as notificações por semestre e aluno, evitando duplicação ao reprocessar o mesmo semestre.
 - `ProfessorController`: restringe a consulta da lista de alunos ao professor responsável.
 - `SecretariaController`: cadastra cursos, disciplinas e usuários, aloca docentes e controla períodos.
 
 Cada documento `Disciplina` guarda `cursoId` e `professorId`; `Curso.disciplinasIds` mantém a lista das disciplinas vinculadas. O cadastro da secretaria atualiza os dois lados dessa associação. A turma também guarda dias da semana e horários de início e fim, que alimentam a grade e o calendário do aluno após o fechamento.
+
+O trabalho não fornece contrato ou endereço de um sistema financeiro real. Por isso, o gateway grava a notificação no MongoDB como integração demonstrável; uma implementação HTTP externa pode substituir `CobrancaGatewayMongo` quando a universidade disponibilizar essa API.
 
 ## Persistência
 

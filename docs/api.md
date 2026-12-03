@@ -47,6 +47,7 @@ As rotas a seguir exigem papel `SECRETARIA`.
 | `PUT` | `/secretaria/disciplinas/{id}/professor` | Alocar um professor à turma. |
 | `POST` | `/secretaria/periodos` | Criar período aberto. |
 | `POST` | `/secretaria/periodos/{semestre}/encerrar` | Processar turmas e avisos de cobrança. |
+| `GET` | `/secretaria/cobrancas/notificacoes?semestre=2026.2` | Consultar notificações de cobrança persistidas após fechamento. |
 | `GET` | `/periodos/atual` | Consultar o período aberto. |
 
 O calendário não possui uma rota separada: a interface combina disciplinas com seus dias/horários e as inscrições do aluno (`CONFIRMADA`). Ele fica disponível na navegação do aluno depois do fechamento do período.
@@ -57,4 +58,4 @@ O calendário não possui uma rota separada: a interface combina disciplinas com
 2. O aluno envia as quatro primeiras opções e zero a duas alternativas. A API valida duplicidade, semestre, período, capacidade e papel.
 3. A secretaria encerra o período. Turmas com menos de três solicitações são canceladas; as primeiras opções válidas ocupam vagas até 60 por disciplina.
 4. Alternativas tentam substituir primeiras opções não atendidas. Uma alternativa não usada não vira matrícula nem cobrança.
-5. A API registra no log a notificação de cada aluno com disciplinas confirmadas. O gateway atual é um adaptador de demonstração, não uma conexão externa.
+5. A API persiste no MongoDB uma notificação por aluno com disciplinas confirmadas. A Secretaria consulta esses registros; o adaptador é demonstrativo, pois o enunciado não especifica uma API financeira externa.

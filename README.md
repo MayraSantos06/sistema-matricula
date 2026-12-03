@@ -22,7 +22,7 @@
 
 ## Status do projeto
 
-Protótipo acadêmico funcional para apresentação do Laboratório 03. Os principais fluxos estão implementados; a notificação de cobrança é simulada por um adaptador que registra o evento no log da API.
+Protótipo acadêmico funcional para apresentação do Laboratório 03. Os principais fluxos estão implementados; após o fechamento, as matrículas confirmadas geram notificações de cobrança persistidas no MongoDB e consultáveis pela Secretaria.
 
 ## Links úteis
 
@@ -51,7 +51,7 @@ O tema é lúdico; as regras de negócio são as do enunciado: quatro disciplina
 - Cadastro de dias e horários por turma, exibidos na grade, no calendário semanal e no portal do professor após o fechamento.
 - Navegação do aluno ajustada ao período: opções durante as inscrições; grade e calendário após o encerramento.
 
-O adaptador de cobrança deste protótipo registra a notificação no log da API. Para conectar um sistema externo real, substitua a implementação de `CobrancaGateway` pelo cliente fornecido por esse sistema.
+O adaptador de cobrança deste protótipo persiste no MongoDB uma notificação por aluno e semestre, com as disciplinas confirmadas e a data do envio. A aba **Cobranças** permite conferir os registros. Como o enunciado não fornece endereço nem contrato de uma API financeira, este módulo demonstra a integração por uma porta substituível; quando a universidade fornecer a API real, o adaptador poderá encaminhar o mesmo evento a ela.
 
 ## Histórias de usuário
 
@@ -180,6 +180,22 @@ classDiagram
     +StatusInscricao status
     +Instant criadaEm
   }
+  class NotificacaoCobranca {
+    +String id
+    +String semestre
+    +String alunoId
+    +List~String~ disciplinasIds
+    +Instant enviadaEm
+  }
+  class CobrancaGateway {
+    <<interface>>
+    +notificar(semestre, alunoId, disciplinasConfirmadas)
+  }
+  class NotificacaoCobrancaRepository {
+    <<interface>>
+    +findBySemestreAndAlunoId(semestre, alunoId)
+    +findBySemestreOrderByEnviadaEmDesc(semestre)
+  }
   class Papel {
     <<enumeration>>
     ALUNO
@@ -212,6 +228,9 @@ classDiagram
   PeriodoMatricula "1" --> "*" Inscricao : recebe
   Usuario "1" --> "*" Inscricao : alunoId
   Disciplina "1" --> "*" Inscricao : recebe
+  Usuario "1" --> "*" NotificacaoCobranca : alunoId
+  Disciplina "1" --> "*" NotificacaoCobranca : disciplinasIds
+  CobrancaGateway --> NotificacaoCobrancaRepository : persiste
 ```
 
 As histórias de usuário também estão detalhadas em [`docs/requisitos-e-historias.md`](docs/requisitos-e-historias.md). O diagrama de classes e as decisões de modelagem estão em [`docs/modelo-de-classes.md`](docs/modelo-de-classes.md). As rotas e os exemplos de requisição estão em [`docs/api.md`](docs/api.md).
