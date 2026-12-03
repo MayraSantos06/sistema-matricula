@@ -99,6 +99,32 @@ class FechamentoSemestreServiceTest {
         verifyNoInteractions(inscricoes, disciplinas, cobranca);
     }
 
+    @Test
+    void sincronizaCobrancasDasMatriculasConfirmadasEmPeriodoJaEncerrado() {
+        PeriodoMatricula periodo = new PeriodoMatricula("2026.2", Instant.now().minusSeconds(3600),
+                Instant.now().minusSeconds(60), StatusPeriodo.ENCERRADO);
+        when(periodos.findBySemestre("2026.2")).thenReturn(Optional.of(periodo));
+        when(inscricoes.findBySemestreAndStatus("2026.2", StatusInscricao.CONFIRMADA)).thenReturn(List.of(
+                inscricao("a1", "d1", 1, TipoOpcao.PRIMEIRA_OPCAO),
+                inscricao("a1", "d2", 2, TipoOpcao.PRIMEIRA_OPCAO),
+                inscricao("a2", "d3", 1, TipoOpcao.PRIMEIRA_OPCAO)));
+
+        int alunos = servico().sincronizarCobrancas("2026.2");
+
+        assertEquals(2, alunos);
+        verify(cobranca).notificar(eq("2026.2"), eq("a1"), argThat(ids -> java.util.Set.copyOf(ids).equals(java.util.Set.of("d1", "d2"))));
+        verify(cobranca).notificar("2026.2", "a2", List.of("d3"));
+    }
+
+    @Test
+    void impedeSincronizarCobrancasComPeriodoAberto() {
+        when(periodos.findBySemestre("2026.2")).thenReturn(Optional.of(periodoAberto()));
+
+        assertThrows(ErroDeDominio.class, () -> servico().sincronizarCobrancas("2026.2"));
+
+        verifyNoInteractions(inscricoes, cobranca);
+    }
+
     private FechamentoSemestreService servico() {
         return new FechamentoSemestreService(inscricoes, disciplinas, periodos, cobranca);
     }

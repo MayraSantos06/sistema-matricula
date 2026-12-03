@@ -90,4 +90,17 @@ public class FechamentoSemestreService {
         return Map.of("semestre", semestre, "disciplinasCanceladas", canceladas,
                 "inscricoesConfirmadas", confirmadas, "alunosNotificados", confirmadasPorAluno.size());
     }
+
+    /** Registra os avisos de uma turma já encerrada, incluindo períodos fechados antes da persistência existir. */
+    public int sincronizarCobrancas(String semestre) {
+        PeriodoMatricula periodo = periodos.findBySemestre(semestre)
+                .orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Período não encontrado."));
+        if (periodo.getStatus() != StatusPeriodo.ENCERRADO)
+            throw new ErroDeDominio(HttpStatus.CONFLICT, "As cobranças só podem ser sincronizadas após o encerramento das matrículas.");
+        Map<String, List<String>> confirmadasPorAluno = inscricoes.findBySemestreAndStatus(semestre, StatusInscricao.CONFIRMADA)
+                .stream().collect(Collectors.groupingBy(Inscricao::getAlunoId,
+                        Collectors.mapping(Inscricao::getDisciplinaId, Collectors.collectingAndThen(Collectors.toSet(), ArrayList::new))));
+        confirmadasPorAluno.forEach((alunoId, disciplinasConfirmadas) -> cobranca.notificar(semestre, alunoId, disciplinasConfirmadas));
+        return confirmadasPorAluno.size();
+    }
 }

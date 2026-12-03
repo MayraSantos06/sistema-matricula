@@ -121,6 +121,11 @@ public class SecretariaController {
                 .toList();
     }
 
+    @PostMapping("/cobrancas/notificacoes/{semestre}/sincronizar")
+    public Map<String, Object> sincronizarCobrancas(@PathVariable String semestre) {
+        return Map.of("semestre", semestre, "alunosNotificados", fechamento.sincronizarCobrancas(semestre));
+    }
+
     private String proximoCodigoDisciplina() {
         int ultimoCodigo = disciplinas.findAll().stream().map(Disciplina::getCodigo)
                 .filter(codigo -> codigo != null && codigo.matches("MON\\d+"))

@@ -48,6 +48,7 @@ As rotas a seguir exigem papel `SECRETARIA`.
 | `POST` | `/secretaria/periodos` | Criar período aberto. |
 | `POST` | `/secretaria/periodos/{semestre}/encerrar` | Processar turmas e avisos de cobrança. |
 | `GET` | `/secretaria/cobrancas/notificacoes?semestre=2026.2` | Consultar notificações de cobrança persistidas após fechamento. |
+| `POST` | `/secretaria/cobrancas/notificacoes/2026.2/sincronizar` | Gerar ou atualizar avisos para matrículas já confirmadas em período encerrado. |
 | `GET` | `/periodos/atual` | Consultar o período aberto. |
 
 O calendário não possui uma rota separada: a interface combina disciplinas com seus dias/horários e as inscrições do aluno (`CONFIRMADA`). Ele fica disponível na navegação do aluno depois do fechamento do período.
