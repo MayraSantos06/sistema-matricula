@@ -56,6 +56,21 @@ public class DadosDemonstracao {
                 curso.adicionarDisciplina(salva.getId());
                 disciplinasSalvas.add(salva);
             }
+            List<String> diasPadrao = List.of("SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA");
+            List<String[]> faixasPadrao = List.of(
+                    new String[]{"08:00", "09:40"}, new String[]{"10:00", "11:40"},
+                    new String[]{"13:00", "14:40"}, new String[]{"15:00", "16:40"});
+            List<Disciplina> ofertaDoSemestre = disciplinas.findBySemestre("2026.2");
+            for (int i = 0; i < ofertaDoSemestre.size(); i++) {
+                Disciplina disciplina = ofertaDoSemestre.get(i);
+                if (disciplina.getDiasSemana().isEmpty() || disciplina.getHorarioInicio() == null || disciplina.getHorarioFim() == null) {
+                    disciplina.setDiasSemana(List.of(diasPadrao.get(i % diasPadrao.size())));
+                    String[] faixa = faixasPadrao.get((i / diasPadrao.size()) % faixasPadrao.size());
+                    disciplina.setHorarioInicio(faixa[0]);
+                    disciplina.setHorarioFim(faixa[1]);
+                    disciplinas.save(disciplina);
+                }
+            }
             cursos.save(curso);
             List<Usuario> alunosDemo = List.of(boo, celia, randall, george, fungus);
             List<List<Integer>> escolhasDemo = List.of(
