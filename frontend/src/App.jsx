@@ -162,7 +162,14 @@ function Workspace({ session, page, setPage, logout, notify, toast, openInfo }) 
       .catch(error => { setPeriod(null); setPeriodError(error.message) })
       .finally(() => setPeriodLoading(false))
   }, [session.token])
-  const nav = role === 'ALUNO' ? ['Visão geral', 'Disciplinas', 'Minhas opções'] : role === 'PROFESSOR' ? ['Visão geral', 'Minhas turmas'] : ['Visão geral', 'Cursos e disciplinas', 'Pessoas', 'Períodos']
+  const matriculasAbertas = period?.status === 'ABERTO'
+  const nav = role === 'ALUNO'
+    ? matriculasAbertas ? ['Visão geral', 'Disciplinas', 'Minhas opções'] : ['Visão geral', 'Minha grade', 'Minhas opções']
+    : role === 'PROFESSOR' ? ['Visão geral', 'Minhas turmas'] : ['Visão geral', 'Cursos e disciplinas', 'Pessoas', 'Períodos']
+  useEffect(() => {
+    if (role === 'ALUNO' && !periodLoading && !matriculasAbertas && page === 'Disciplinas') setPage('Minha grade')
+    if (role === 'ALUNO' && matriculasAbertas && page === 'Minha grade') setPage('Disciplinas')
+  }, [role, periodLoading, matriculasAbertas, page, setPage])
   return <div className="app-shell">
     <InstitutionalHeader session={session} nav={nav} page={page} setPage={item => { setPage(item); setError('') }} logout={logout} openInfo={openInfo} />
     <main className="classic-page site-width">
@@ -245,7 +252,7 @@ function StudentView({ page, setPage, session, period, periodError, periodLoadin
     return ({ CONFIRMADA: 'Confirmada na grade', DISCIPLINA_CANCELADA: 'Cancelada: menos de 3 inscritos', ALTERNATIVA: 'Não confirmada no fechamento', PENDENTE: 'Aguardando fechamento' })[enrollmentStatuses[id]] || ''
   }
   if (loading) return <div className="loading-state">Carregando dados…</div>
-  const welcome = <div className="welcome-row"><div><div className="eyebrow">PORTAL DO ALUNO · {currentSemester}</div><h1>{page}<span className="heading-dot">.</span></h1><p>{page === 'Visão geral' ? 'Resumo das opções e da matrícula.' : page === 'Disciplinas' ? 'Consulte a oferta e selecione suas opções.' : 'Opções de disciplinas selecionadas.'}</p></div><div className="welcome-badge"><span>✦</span><div><small>MATRÍCULA</small><strong>{saved ? 'Registrada' : 'Pendente'}</strong></div></div></div>
+  const welcome = <div className="welcome-row"><div><div className="eyebrow">PORTAL DO ALUNO · {currentSemester}</div><h1>{page}<span className="heading-dot">.</span></h1><p>{page === 'Visão geral' ? 'Resumo das opções e da matrícula.' : page === 'Disciplinas' ? 'Consulte a oferta e selecione suas opções.' : page === 'Minha grade' ? 'Resultado das matrículas após o encerramento do período.' : 'Opções de disciplinas selecionadas.'}</p></div><div className="welcome-badge"><span>✦</span><div><small>MATRÍCULA</small><strong>{saved ? 'Registrada' : 'Pendente'}</strong></div></div></div>
   if (page === 'Disciplinas') return <>
     {welcome}
     <div className="catalog-toolbar"><div><strong>Catálogo {currentSemester}</strong><small>Escolha quatro primeiras opções e até duas alternativas. Clique novamente para remover ou mudar a categoria.</small></div><div className="choice-count"><b>{selected.length}/4</b> principais <span>·</span> <b>{alternatives.length}/2</b> alternativas</div></div>
@@ -258,6 +265,12 @@ function StudentView({ page, setPage, session, period, periodError, periodLoadin
     <div className="option-summary"><span className="option-summary-icon">◈</span><div><strong>{selected.length} primeiras opções e {alternatives.length} alternativas</strong><small>{(open ? primaryCourses : confirmedCourses).reduce((sum, course) => sum + course.creditos, 0)} créditos {open ? 'principais previstos' : 'confirmados'} · {saved ? 'Opções registradas' : 'Opções ainda não registradas'} · {open ? 'Período de edição aberto' : 'Período encerrado'}</small></div><div className="action-buttons">{saved && open && <button className="button button-quiet" onClick={cancel}>Cancelar opções</button>}<button className="button button-primary" disabled={!open} onClick={() => setPage('Disciplinas')}>Editar opções <span>↗</span></button></div></div>
     {!open && cancelledCount > 0 && <div className="selection-notice"><strong>{cancelledCount} {cancelledCount === 1 ? 'disciplina cancelada' : 'disciplinas canceladas'}</strong><span>Essas disciplinas não atingiram o mínimo de três inscritos e não serão ofertadas neste semestre.</span></div>}
     <div className="choice-columns"><section className="choice-panel"><div className="choice-panel-title"><span>01</span><div><strong>Primeiras opções</strong><small>Quatro disciplinas principais</small></div></div>{primaryCourses.length ? primaryCourses.map((course, index) => <div className="choice-row" key={course.id}><b>{String(index + 1).padStart(2, '0')}</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos{statusLabel(course.id) ? ` · ${statusLabel(course.id)}` : ''}</small></span><i>Principal</i></div>) : <div className="empty-state">Você ainda não selecionou as primeiras opções.</div>}</section><section className="choice-panel alternatives-panel"><div className="choice-panel-title"><span>02</span><div><strong>Alternativas</strong><small>Até duas opções de reserva</small></div></div>{alternativeCourses.length ? alternativeCourses.map((course, index) => <div className="choice-row" key={course.id}><b>{String(index + 1).padStart(2, '0')}</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos{statusLabel(course.id) ? ` · ${statusLabel(course.id)}` : ''}</small></span><i>Reserva</i></div>) : <div className="empty-state">Nenhuma alternativa selecionada.</div>}</section></div>
+  </>
+  if (page === 'Minha grade') return <>
+    {welcome}
+    <div className="option-summary"><span className="option-summary-icon">✓</span><div><strong>{confirmedCourses.length} {confirmedCourses.length === 1 ? 'disciplina confirmada' : 'disciplinas confirmadas'}</strong><small>{confirmedCourses.reduce((sum, course) => sum + course.creditos, 0)} créditos na grade · Período encerrado</small></div><button className="button button-quiet" onClick={() => setPage('Minhas opções')}>Ver minhas opções</button></div>
+    {cancelledCount > 0 && <div className="selection-notice"><strong>{cancelledCount} {cancelledCount === 1 ? 'disciplina cancelada' : 'disciplinas canceladas'}</strong><span>Não atingiram o mínimo de três inscritos e não serão ofertadas neste semestre.</span></div>}
+    <section className="section-block"><div className="section-head"><div><div className="eyebrow">RESULTADO DO SEMESTRE</div><h2>Disciplinas confirmadas</h2><p>Apenas disciplinas confirmadas aparecem na sua grade.</p></div></div>{confirmedCourses.length ? <div className="overview-choice-list">{confirmedCourses.map(course => <div className="choice-row" key={course.id}><b>✓</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos · Confirmada</small></span><i>Confirmada</i></div>)}</div> : <div className="empty-state">Nenhuma disciplina foi confirmada. Consulte “Minhas opções” para ver o resultado das escolhas.</div>}</section>
   </>
   return <>
     {welcome}
