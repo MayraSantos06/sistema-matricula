@@ -183,6 +183,7 @@ function StudentView({ page, setPage, session, period, periodError, periodLoadin
   const [classes, setClasses] = useState([])
   const [selected, setSelected] = useState([])
   const [alternatives, setAlternatives] = useState([])
+  const [enrollmentStatuses, setEnrollmentStatuses] = useState({})
   const [saved, setSaved] = useState(false)
   const [loading, setLoading] = useState(true)
   const open = period?.status === 'ABERTO'
@@ -191,16 +192,17 @@ function StudentView({ page, setPage, session, period, periodError, periodLoadin
     setLoading(true); setError('')
     try {
       const [list, mine] = await Promise.all([
-        request(`/disciplinas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token }),
+        request(`/disciplinas?semestre=${encodeURIComponent(currentSemester)}&incluirInativas=${!open}`, { token: session.token }),
         request(`/matriculas/minhas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token }).catch(() => []),
       ])
       setClasses(list)
       setSelected(mine.filter(item => item.tipo === 'PRIMEIRA_OPCAO').sort((a, b) => a.ordem - b.ordem).map(item => item.disciplinaId))
       setAlternatives(mine.filter(item => item.tipo === 'ALTERNATIVA').sort((a, b) => a.ordem - b.ordem).map(item => item.disciplinaId))
+      setEnrollmentStatuses(Object.fromEntries(mine.map(item => [item.disciplinaId, item.status])))
       setSaved(mine.length > 0)
     } catch (e) { setError(e.message) } finally { setLoading(false) }
   }
-  useEffect(() => { refresh() }, [session.token, currentSemester])
+  useEffect(() => { refresh() }, [session.token, currentSemester, open])
   function toggle(id, type) {
     const isPrimary = selected.includes(id)
     const isAlternative = alternatives.includes(id)
@@ -225,31 +227,38 @@ function StudentView({ page, setPage, session, period, periodError, periodLoadin
   }
   async function cancel() {
     setError('')
-    try { await request(`/matriculas/minhas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token, method: 'DELETE' }); setSelected([]); setAlternatives([]); setSaved(false); notify('Suas opções foram canceladas.') }
+    try { await request(`/matriculas/minhas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token, method: 'DELETE' }); setSelected([]); setAlternatives([]); setEnrollmentStatuses({}); setSaved(false); notify('Suas opções foram canceladas.') }
     catch (e) { setError(e.message) }
   }
   const selectedCourses = classes.filter(course => selected.includes(course.id) || alternatives.includes(course.id))
   const primaryCourses = classes.filter(course => selected.includes(course.id))
   const alternativeCourses = classes.filter(course => alternatives.includes(course.id))
+  const confirmedCourses = classes.filter(course => enrollmentStatuses[course.id] === 'CONFIRMADA')
+  const gradeCourses = open ? selectedCourses : confirmedCourses
+  const cancelledCount = Object.values(enrollmentStatuses).filter(status => status === 'DISCIPLINA_CANCELADA').length
+  function statusLabel(id) {
+    return ({ CONFIRMADA: 'Confirmada na grade', DISCIPLINA_CANCELADA: 'Cancelada: menos de 3 inscritos', ALTERNATIVA: 'Não confirmada no fechamento', PENDENTE: 'Aguardando fechamento' })[enrollmentStatuses[id]] || ''
+  }
   if (loading) return <div className="loading-state">Carregando dados…</div>
   const welcome = <div className="welcome-row"><div><div className="eyebrow">PORTAL DO ALUNO · {currentSemester}</div><h1>{page}<span className="heading-dot">.</span></h1><p>{page === 'Visão geral' ? 'Resumo das opções e da matrícula.' : page === 'Disciplinas' ? 'Consulte a oferta e selecione suas opções.' : 'Opções de disciplinas selecionadas.'}</p></div><div className="welcome-badge"><span>✦</span><div><small>MATRÍCULA</small><strong>{saved ? 'Registrada' : 'Pendente'}</strong></div></div></div>
   if (page === 'Disciplinas') return <>
     {welcome}
     <div className="catalog-toolbar"><div><strong>Catálogo {currentSemester}</strong><small>Escolha quatro primeiras opções e até duas alternativas. Clique novamente para remover ou mudar a categoria.</small></div><div className="choice-count"><b>{selected.length}/4</b> principais <span>·</span> <b>{alternatives.length}/2</b> alternativas</div></div>
     {!open && <div className="selection-notice"><strong>{periodLoading ? 'Carregando período…' : 'Matrículas indisponíveis'}</strong><span>{periodLoading ? 'Aguarde.' : `O período ${currentSemester} está fechado. Consulte a secretaria.`}</span></div>}
-    <div className="course-grid catalog-grid">{classes.map((course, index) => <CourseCard key={course.id} course={course} index={index} selected={selected.includes(course.id)} alternative={alternatives.includes(course.id)} disabled={!open} onSelect={() => toggle(course.id, 'main')} onAlternative={() => toggle(course.id, 'alt')} />)}{!classes.length && <div className="empty-state">Nenhuma disciplina cadastrada para {currentSemester}.</div>}</div>
+    <div className="course-grid catalog-grid">{(open ? classes : selectedCourses).map((course, index) => <CourseCard key={course.id} course={course} index={index} selected={selected.includes(course.id)} alternative={alternatives.includes(course.id)} disabled={!open} onSelect={() => toggle(course.id, 'main')} onAlternative={() => toggle(course.id, 'alt')} />)}{!(open ? classes : selectedCourses).length && <div className="empty-state">{open ? `Nenhuma disciplina cadastrada para ${currentSemester}.` : 'Não há opções de matrícula para exibir neste semestre.'}</div>}</div>
     <div className="bottom-action"><div><strong>{selected.length}/4 primeiras opções <span>·</span> {alternatives.length}/2 alternativas</strong><small>{selected.length === 4 ? 'Pronto para salvar suas escolhas.' : `Faltam ${Math.max(0, 4 - selected.length)} escolhas principais.`}</small></div><div className="action-buttons"><button className="button button-quiet" disabled={!saved || !open} onClick={cancel}>Cancelar opções</button><button className="button button-primary" disabled={!open || selected.length !== 4} onClick={save}>{saved ? 'Atualizar escolhas' : 'Salvar escolhas'} <span>↗</span></button></div></div>
   </>
   if (page === 'Minhas opções') return <>
     {welcome}
-    <div className="option-summary"><span className="option-summary-icon">◈</span><div><strong>{selected.length} primeiras opções e {alternatives.length} alternativas</strong><small>{selectedCourses.reduce((sum, course) => sum + course.creditos, 0)} créditos principais · {saved ? 'Opções registradas' : 'Opções ainda não registradas'} · {open ? 'Período de edição aberto' : 'Período encerrado'}</small></div><div className="action-buttons">{saved && open && <button className="button button-quiet" onClick={cancel}>Cancelar opções</button>}<button className="button button-primary" disabled={!open} onClick={() => setPage('Disciplinas')}>Editar opções <span>↗</span></button></div></div>
-    <div className="choice-columns"><section className="choice-panel"><div className="choice-panel-title"><span>01</span><div><strong>Primeiras opções</strong><small>Quatro disciplinas principais</small></div></div>{primaryCourses.length ? primaryCourses.map((course, index) => <div className="choice-row" key={course.id}><b>{String(index + 1).padStart(2, '0')}</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos</small></span><i>Principal</i></div>) : <div className="empty-state">Você ainda não selecionou as primeiras opções.</div>}</section><section className="choice-panel alternatives-panel"><div className="choice-panel-title"><span>02</span><div><strong>Alternativas</strong><small>Até duas opções de reserva</small></div></div>{alternativeCourses.length ? alternativeCourses.map((course, index) => <div className="choice-row" key={course.id}><b>{String(index + 1).padStart(2, '0')}</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos</small></span><i>Reserva</i></div>) : <div className="empty-state">Nenhuma alternativa selecionada.</div>}</section></div>
+    <div className="option-summary"><span className="option-summary-icon">◈</span><div><strong>{selected.length} primeiras opções e {alternatives.length} alternativas</strong><small>{(open ? primaryCourses : confirmedCourses).reduce((sum, course) => sum + course.creditos, 0)} créditos {open ? 'principais previstos' : 'confirmados'} · {saved ? 'Opções registradas' : 'Opções ainda não registradas'} · {open ? 'Período de edição aberto' : 'Período encerrado'}</small></div><div className="action-buttons">{saved && open && <button className="button button-quiet" onClick={cancel}>Cancelar opções</button>}<button className="button button-primary" disabled={!open} onClick={() => setPage('Disciplinas')}>Editar opções <span>↗</span></button></div></div>
+    {!open && cancelledCount > 0 && <div className="selection-notice"><strong>{cancelledCount} {cancelledCount === 1 ? 'disciplina cancelada' : 'disciplinas canceladas'}</strong><span>Essas disciplinas não atingiram o mínimo de três inscritos e não serão ofertadas neste semestre.</span></div>}
+    <div className="choice-columns"><section className="choice-panel"><div className="choice-panel-title"><span>01</span><div><strong>Primeiras opções</strong><small>Quatro disciplinas principais</small></div></div>{primaryCourses.length ? primaryCourses.map((course, index) => <div className="choice-row" key={course.id}><b>{String(index + 1).padStart(2, '0')}</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos{statusLabel(course.id) ? ` · ${statusLabel(course.id)}` : ''}</small></span><i>Principal</i></div>) : <div className="empty-state">Você ainda não selecionou as primeiras opções.</div>}</section><section className="choice-panel alternatives-panel"><div className="choice-panel-title"><span>02</span><div><strong>Alternativas</strong><small>Até duas opções de reserva</small></div></div>{alternativeCourses.length ? alternativeCourses.map((course, index) => <div className="choice-row" key={course.id}><b>{String(index + 1).padStart(2, '0')}</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos{statusLabel(course.id) ? ` · ${statusLabel(course.id)}` : ''}</small></span><i>Reserva</i></div>) : <div className="empty-state">Nenhuma alternativa selecionada.</div>}</section></div>
   </>
   return <>
     {welcome}
     <div className="student-banner concise-banner"><div className="banner-content"><span className="banner-kicker">MATRÍCULA · {currentSemester}</span><h2>Disciplinas disponíveis</h2><button className="button button-light" onClick={() => setPage('Disciplinas')}>Ver disciplinas →</button></div></div>
     <div className="stats-grid"><Stat icon="▦" label="PRIMEIRAS OPÇÕES" value={`${selected.length} / 4`} foot="disciplinas principais" accent="mint" /><Stat icon="◷" label="ALTERNATIVAS" value={`${alternatives.length} / 2`} foot="opções de reserva" accent="lavender" /><Stat icon="▤" label="CRÉDITOS PREVISTOS" value={primaryCourses.reduce((sum, course) => sum + course.creditos, 0)} foot="créditos principais" accent="peach" /><Stat icon="◉" label="PERÍODO" value={open ? 'Aberto' : 'Fechado'} foot={open && period?.fim ? `até ${new Date(period.fim).toLocaleDateString('pt-BR')}` : 'consulte a secretaria'} accent="yellow" /></div>
-    <section className="section-block"><div className="section-head"><div><div className="eyebrow">RESUMO DO SEMESTRE</div><h2>Minha grade</h2><p>{saved ? 'Suas opções já foram registradas.' : 'Comece escolhendo suas disciplinas.'}</p></div><button className="button button-quiet" onClick={() => setPage('Minhas opções')}>Ver minhas opções →</button></div>{selectedCourses.length ? <div className="overview-choice-list">{selectedCourses.slice(0, 4).map(course => <div className="choice-row" key={course.id}><b>{selected.includes(course.id) ? '★' : '☆'}</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos</small></span><i>{selected.includes(course.id) ? 'Principal' : 'Alternativa'}</i></div>)}</div> : <div className="empty-state">Sua grade está vazia. Explore o catálogo para começar.</div>}</section>
+    <section className="section-block"><div className="section-head"><div><div className="eyebrow">RESUMO DO SEMESTRE</div><h2>Minha grade</h2><p>{open ? (saved ? 'Suas opções já foram registradas.' : 'Comece escolhendo suas disciplinas.') : `${confirmedCourses.length} disciplinas confirmadas para este semestre.`}</p></div><button className="button button-quiet" onClick={() => setPage('Minhas opções')}>Ver minhas opções →</button></div>{gradeCourses.length ? <div className="overview-choice-list">{gradeCourses.slice(0, 4).map(course => <div className="choice-row" key={course.id}><b>{open ? (selected.includes(course.id) ? '★' : '☆') : '✓'}</b><span>{course.nome}<small>{course.codigo} · {course.creditos} créditos{open ? '' : ' · Confirmada na grade'}</small></span><i>{open ? (selected.includes(course.id) ? 'Principal' : 'Alternativa') : 'Confirmada'}</i></div>)}</div> : <div className="empty-state">{open ? 'Sua grade está vazia. Explore o catálogo para começar.' : cancelledCount ? `Nenhuma disciplina foi confirmada. ${cancelledCount} ${cancelledCount === 1 ? 'opção foi cancelada' : 'opções foram canceladas'} por não atingir o mínimo de três inscritos; consulte Minhas opções.` : 'Nenhuma disciplina foi confirmada para este semestre.'}</div>}</section>
     <div className="overview-actions"><button onClick={() => setPage('Disciplinas')}><span>▦</span><strong>Explorar disciplinas</strong><small>Veja a oferta completa do semestre</small><b>→</b></button><button onClick={() => setPage('Minhas opções')}><span>◈</span><strong>Revisar minhas opções</strong><small>Acompanhe suas escolhas principais e reservas</small><b>→</b></button></div>
   </>
 }

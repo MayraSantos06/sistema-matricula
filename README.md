@@ -240,7 +240,7 @@ Em desenvolvimento. Capturas de tela serão adicionadas após a execução do pr
 
 ## Testes
 
-Os testes unitários do back-end usam JUnit 5 e Mockito e cobrem autenticação, validação e gravação de opções de matrícula, cancelamento em período fechado, encerramento do semestre, quantidade mínima de alunos e uso de alternativas.
+Os testes unitários do back-end usam JUnit 5 e Mockito e cobrem autenticação, validação e gravação de opções de matrícula, cancelamento em período fechado, encerramento do semestre, quantidade mínima de alunos, uso de alternativas e listagem de disciplinas canceladas.
 
 Para executar a suíte no Windows, na pasta raiz do repositório, rode:
 

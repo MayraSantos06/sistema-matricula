@@ -16,8 +16,12 @@ public class DisciplinaController {
     public DisciplinaController(DisciplinaRepository disciplinas, InscricaoRepository inscricoes) {
         this.disciplinas = disciplinas; this.inscricoes = inscricoes;
     }
-    @GetMapping public List<DisciplinaResposta> listar(@RequestParam String semestre) {
-        return disciplinas.findBySemestreAndAtivaTrue(semestre).stream()
+    @GetMapping public List<DisciplinaResposta> listar(@RequestParam String semestre,
+            @RequestParam(defaultValue = "false") boolean incluirInativas) {
+        List<Disciplina> oferta = incluirInativas
+                ? disciplinas.findBySemestre(semestre)
+                : disciplinas.findBySemestreAndAtivaTrue(semestre);
+        return oferta.stream()
                 .map(d -> DisciplinaResposta.de(d, inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.PENDENTE)
                         + inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.CONFIRMADA)))
                 .toList();
