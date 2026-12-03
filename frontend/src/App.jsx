@@ -34,8 +34,8 @@ function Brand({ compact = false }) {
 }
 
 function InstitutionalHeader({ session, nav = [], page, setPage, logout, openInfo }) {
-  const publicLinks = ['Sobre a MU', 'Admissão', 'Acadêmicos', 'Vida no campus', 'Loja MU']
-  const links = session ? [...nav, 'Vida no campus', 'Loja MU'] : publicLinks
+  const publicLinks = ['Sobre a MU', 'Admissão', 'Acadêmicos']
+  const links = session ? nav : publicLinks
   return <>
     <header className="institution-masthead"><div className="site-width masthead-inner"><button type="button" className="brand-home" aria-label="Voltar ao início" onClick={() => session ? setPage('Visão geral') : document.getElementById('portal-access')?.scrollIntoView({ behavior: 'smooth' })}><Brand /></button><div className="masthead-seal"><span>◉</span><div><strong>UNIVERSIDADE MONSTROS</strong><small>EXCELÊNCIA EM SUSTOS DESDE 1961</small></div></div>{session && <div className="account-stamp"><b>{session.nome}</b><small>{roleLabel(session.papel)}</small><button onClick={logout}>Sair ↗</button></div>}</div></header>
     <nav className="legacy-nav"><div className="site-width legacy-links">{links.map(item => session && nav.includes(item)
@@ -131,8 +131,6 @@ function App() {
       'Sobre a MU': 'Universidade Monstros · fundada em 1961.',
       'Admissão': 'Consulte a secretaria sobre ingresso e matrícula.',
       'Acadêmicos': 'Disciplinas, matrículas, turmas e períodos.',
-      'Vida no campus': 'Agenda de atividades do campus.',
-      'Loja MU': 'Loja da Universidade Monstros.',
       'História da MU': 'Universidade Monstros · fundada em 1961.',
       'INGRESSO': 'Consulte a secretaria sobre ingresso.',
       'ALUNOS': 'Consulte disciplinas e matrículas no portal.',
