@@ -203,8 +203,12 @@ notepad backend\.env
 | Perfil | E-mail | Senha |
 |---|---|---|
 | Aluno (Mike) | `mike@monstros.edu` | `mike2026` |
+| Aluna de demonstração (Boo) | `boo@monstros.edu` | `boo2026` |
+| Aluna de demonstração (Celia) | `celia@monstros.edu` | `celia2026` |
 | Professor (Sulley) | `sulley@monstros.edu` | `sulley2026` |
 | Secretaria (Roz) | `secretaria@monstros.edu` | `roz2026` |
+
+No modo demo, Boo e Celia recebem quatro opções principais nas mesmas turmas iniciais. Assim, quando Mike escolhe essas turmas e a Secretaria fecha as matrículas, elas atingem o mínimo de três estudantes e a grade dele pode ser demonstrada sem remover essa regra de negócio.
 
 Essas credenciais são apenas para desenvolvimento local. Não habilite o modo demo em produção.
 

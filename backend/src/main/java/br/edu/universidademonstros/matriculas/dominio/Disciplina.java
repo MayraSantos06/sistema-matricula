@@ -28,6 +28,7 @@ public class Disciplina {
     public String getDescricao() { return descricao; }
     public int getCreditos() { return creditos; }
     public String getProfessorId() { return professorId; }
+    public void setProfessorId(String professorId) { this.professorId = professorId; }
     public String getCursoId() { return cursoId; }
     public int getCapacidade() { return capacidade; }
     public boolean isAtiva() { return ativa; }

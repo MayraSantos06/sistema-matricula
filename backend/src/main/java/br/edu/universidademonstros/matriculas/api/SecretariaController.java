@@ -12,6 +12,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @RestController
 @RequestMapping("/api/secretaria")
@@ -21,12 +23,14 @@ public class SecretariaController {
     private final DisciplinaRepository disciplinas;
     private final CursoRepository cursos;
     private final PeriodoMatriculaRepository periodos;
+    private final InscricaoRepository inscricoes;
     private final PasswordEncoder passwordEncoder;
     private final FechamentoSemestreService fechamento;
     public SecretariaController(UsuarioRepository usuarios, DisciplinaRepository disciplinas, CursoRepository cursos,
-            PeriodoMatriculaRepository periodos, PasswordEncoder passwordEncoder, FechamentoSemestreService fechamento) {
+            PeriodoMatriculaRepository periodos, InscricaoRepository inscricoes, PasswordEncoder passwordEncoder,
+            FechamentoSemestreService fechamento) {
         this.usuarios = usuarios; this.disciplinas = disciplinas; this.cursos = cursos; this.periodos = periodos;
-        this.passwordEncoder = passwordEncoder; this.fechamento = fechamento;
+        this.inscricoes = inscricoes; this.passwordEncoder = passwordEncoder; this.fechamento = fechamento;
     }
 
     @GetMapping("/usuarios") public List<UsuarioResumo> usuarios() {
@@ -46,16 +50,33 @@ public class SecretariaController {
     public Curso criarCurso(@Valid @RequestBody CursoCriacaoRequisicao req) {
         return cursos.save(new Curso(req.nome(), req.creditos(), req.disciplinasIds() == null ? List.of() : req.disciplinasIds()));
     }
-    @GetMapping("/disciplinas") public List<Disciplina> disciplinas() { return disciplinas.findAll(); }
+    @GetMapping("/disciplinas") public List<DisciplinaAdministracao> disciplinas() {
+        return disciplinas.findAll().stream().map(d -> new DisciplinaAdministracao(d.getId(), d.getSemestre(),
+                d.getCodigo(), d.getNome(), d.getDescricao(), d.getCreditos(), d.getProfessorId(), d.getCursoId(),
+                d.getCapacidade(), d.isAtiva(), inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.PENDENTE)
+                + inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.CONFIRMADA))).toList();
+    }
     @PostMapping("/disciplinas") @ResponseStatus(HttpStatus.CREATED)
     public Disciplina criarDisciplina(@Valid @RequestBody DisciplinaCriacaoRequisicao req) {
         Usuario professor = usuarios.findById(req.professorId()).orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Professor não encontrado."));
         if (professor.getPapel() != Papel.PROFESSOR) throw new ErroDeDominio(HttpStatus.BAD_REQUEST, "O usuário indicado não é professor.");
         Curso curso = cursos.findById(req.cursoId()).orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Curso não encontrado."));
-        Disciplina disciplina = disciplinas.save(new Disciplina(req.semestre(), req.codigo(), req.nome(), req.descricao(), req.creditos(), req.professorId(), req.cursoId()));
+        String codigo = proximoCodigoDisciplina();
+        Disciplina disciplina = disciplinas.save(new Disciplina(req.semestre(), codigo, req.nome(), req.descricao(), req.creditos(), req.professorId(), req.cursoId()));
         curso.adicionarDisciplina(disciplina.getId());
         cursos.save(curso);
         return disciplina;
+    }
+    @PutMapping("/disciplinas/{id}/professor")
+    public Disciplina alocarProfessor(@PathVariable String id, @Valid @RequestBody ProfessorAlocacaoRequisicao req) {
+        Usuario professor = usuarios.findById(req.professorId())
+                .orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Professor não encontrado."));
+        if (professor.getPapel() != Papel.PROFESSOR)
+            throw new ErroDeDominio(HttpStatus.BAD_REQUEST, "O usuário indicado não é professor.");
+        Disciplina disciplina = disciplinas.findById(id)
+                .orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Disciplina não encontrada."));
+        disciplina.setProfessorId(professor.getId());
+        return disciplinas.save(disciplina);
     }
     @PostMapping("/periodos") @ResponseStatus(HttpStatus.CREATED)
     public PeriodoMatricula abrirPeriodo(@Valid @RequestBody PeriodoCriacaoRequisicao req) {
@@ -68,6 +89,10 @@ public class SecretariaController {
             periodo.setInicio(req.inicio());
             periodo.setFim(req.fim());
             periodo.setStatus(StatusPeriodo.ABERTO);
+            disciplinas.findBySemestre(req.semestre()).forEach(disciplina -> {
+                disciplina.setAtiva(true);
+                disciplinas.save(disciplina);
+            });
             return periodos.save(periodo);
         }
         return periodos.save(new PeriodoMatricula(req.semestre(), req.inicio(), req.fim(), StatusPeriodo.ABERTO));
@@ -75,5 +100,15 @@ public class SecretariaController {
     @PostMapping("/periodos/{semestre}/encerrar")
     public Map<String, Object> encerrar(@PathVariable String semestre) { return fechamento.encerrar(semestre); }
 
+    private String proximoCodigoDisciplina() {
+        int ultimoCodigo = disciplinas.findAll().stream().map(Disciplina::getCodigo)
+                .filter(codigo -> codigo != null && codigo.matches("MON\\d+"))
+                .mapToInt(codigo -> Integer.parseInt(codigo.substring(3))).max().orElse(100);
+        return "MON" + String.format(java.util.Locale.ROOT, "%03d", ultimoCodigo + 1);
+    }
+
     public record UsuarioResumo(String id, String nome, String email, String papel, String identificadorAcademico) { }
+    public record DisciplinaAdministracao(String id, String semestre, String codigo, String nome, String descricao,
+            int creditos, String professorId, String cursoId, int capacidade, boolean ativa, long inscritos) { }
+    public record ProfessorAlocacaoRequisicao(@jakarta.validation.constraints.NotBlank String professorId) { }
 }

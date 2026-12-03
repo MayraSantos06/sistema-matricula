@@ -284,6 +284,60 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .concise-banner .banner-content h2{grid-column:1;grid-row:2;margin:2px 0 0;color:#fff;font-size:18px}
 .concise-banner .button-light{grid-column:2;grid-row:1/3;background:#fff;border:1px solid #d8e6ec;color:#155e86;padding:8px 11px}
 .events-rail{position:sticky;top:8px;padding:8px;background:#f1f4f4;border:1px solid #d5dfe2;box-shadow:none}
+
+/* Hierarquia tipográfica e painéis visuais da gestão acadêmica. */
+.app-shell .welcome-row h1{font-size:clamp(25px,2vw,30px)!important}
+.app-shell .welcome-row .eyebrow{font-size:11px!important}
+.app-shell .welcome-row p{font-size:14px!important;line-height:1.45}
+.app-shell .section-head h2{font-size:19px!important}
+.app-shell .section-head p{font-size:13px!important;line-height:1.45}
+.app-shell .stat-label{font-size:11px!important}
+.app-shell .stat-value{font-size:22px!important}
+.app-shell .stat-foot{font-size:12px!important}
+.app-shell .table-row{font-size:13px!important}
+.app-shell .table-row.table-header{font-size:11px!important}
+.app-shell .person-cell{font-size:13px!important}
+.app-shell .tag-confirmed,.app-shell .code-pill{font-size:11px!important}
+.secretary-banner{min-height:104px;margin-bottom:12px;padding:16px 20px}
+.secretary-banner h2{font-size:22px!important}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.admin-shortcuts button{min-width:0;min-height:77px;display:flex;align-items:center;gap:10px;padding:11px;background:#fff;border:1px solid #c6cccf;text-align:left;box-shadow:inset 0 1px #fff}
+.admin-shortcuts button:hover{background:#edf4f5;border-color:#9bb8c3}
+.admin-shortcuts button>span{width:32px;height:32px;flex:0 0 auto;display:grid;place-items:center;background:#e5f0f3;color:#17688d;font-size:18px!important}
+.admin-shortcuts button>div{display:grid;gap:4px;min-width:0;flex:1}
+.admin-shortcuts button strong{font:700 13px Georgia,serif;color:#20475e}
+.admin-shortcuts button small{font:12px/1.3 Arial,sans-serif;color:#718088}
+.admin-shortcuts button>b{color:#17688d;font-size:15px!important}
+.demo-pills{flex-wrap:wrap}
+.course-groups{display:grid;gap:12px}
+.course-group-card{border:1px solid #c6cccf;background:#f9faf8;box-shadow:inset 0 1px #fff}
+.course-group-header{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#e7eef0;border-bottom:1px solid #ccd5d8}
+.course-group-icon{width:35px;height:35px;flex:0 0 auto;display:grid;place-items:center;background:#e1f0e7;color:#327850;font-size:18px}
+.course-group-icon.lavender{background:#eee9f5;color:#75618f}
+.course-group-icon.peach{background:#faeee7;color:#a46642}
+.course-group-header>div{min-width:0;flex:1}
+.course-group-header small{font:700 11px Arial,sans-serif;letter-spacing:.07em;color:#607681}
+.course-group-header h3{font:700 17px Georgia,serif;color:#20485e;margin:3px 0 0}
+.course-group-header>b{font:700 12px Arial,sans-serif;color:#476574;white-space:nowrap}
+.course-group-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}
+.managed-class-card{min-width:0;padding:11px;background:#fff;border:1px solid #d3d9da}
+.managed-class-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.managed-class-term{font:12px Arial,sans-serif;color:#6e7c82}
+.managed-class-card h4{font:700 16px Georgia,serif;color:#24485a;margin:8px 0}
+.managed-class-facts{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:8px 0;border-top:1px solid #e4e8e8;border-bottom:1px solid #e4e8e8}
+.managed-class-facts span{display:grid;gap:3px;font:12px Arial,sans-serif;color:#354f5b}
+.managed-class-facts b{font:700 10px Arial,sans-serif;color:#75848b;text-transform:uppercase;letter-spacing:.04em}
+.teacher-assignment{display:grid;gap:5px;margin-top:9px}
+.teacher-assignment>label{font:700 11px Arial,sans-serif;color:#586f79}
+.teacher-assignment>div{display:flex;gap:6px}
+.teacher-assignment select{min-width:0;flex:1;height:32px;padding:0 7px;border:1px solid #c6ced0;background:#fff;color:#24485a;font:12px Arial,sans-serif}
+.teacher-assignment .button{padding:6px 10px;font-size:11px}
+.course-group-empty{grid-column:1/-1;padding:14px;background:#fff;border:1px dashed #c6cccf;text-align:center;font:13px Georgia,serif;color:#6e7d83}
+.period-info p{font-size:13px!important}
+.period-admin .button{font-size:12px!important}
+.secretary-note p{font-size:13px!important;line-height:1.5}
+@media(max-width:850px){.admin-shortcuts{grid-template-columns:1fr}.admin-shortcuts button{min-height:64px}.course-group-list{grid-template-columns:1fr}}
+@media(max-width:650px){.app-shell .welcome-row p{font-size:13px!important}.course-group-header h3{font-size:15px}.course-group-header>b{font-size:11px}.managed-class-card h4{font-size:15px}.managed-class-facts{grid-template-columns:1fr 1fr}}
 .events-heading{display:flex;align-items:center;justify-content:space-between;background:transparent;color:#31596b;border-bottom:1px solid #d4dfe2;padding:5px 4px 9px;font:700 11px Arial,sans-serif;letter-spacing:.08em}
 .events-heading small{color:#7b8d95;font:10px Arial,sans-serif;letter-spacing:0}
 .event-card{display:grid;gap:5px;margin:8px 0 0;padding:10px;background:#fff;border:1px solid #dbe2e3;border-left:3px solid #1982a8;box-shadow:0 1px 2px #17394a0a}
