@@ -35,17 +35,13 @@ function InstitutionalHeader({ session, nav = [], page, setPage, logout, openInf
   </>
 }
 
-function CampusRails({ nav, page, setPage, openInfo }) {
+function CampusRails({ openInfo }) {
   const events = [
     { tag: 'HOJE · 19H', title: 'Cinema', text: 'Auditório MU' },
     { tag: 'AMANHÃ · 9H', title: 'Feira de estágios', text: 'Campus central' },
     { tag: 'SEXTA · 16H', title: 'Rali das fraternidades', text: 'Gramado central' },
   ]
   return <>
-    <aside className="campus-left-rail">
-      <div className="rail-heading">ACESSO RÁPIDO</div>
-      <div className="rail-menu">{nav.map((item, i) => <button key={item} className={page === item ? 'current' : ''} onClick={() => setPage(item)}><span>{['▣', '◈', '✦', '▤'][i % 4]}</span>{item}</button>)}</div>
-    </aside>
     <aside className="events-rail"><div className="events-heading">AGENDA</div>{events.map(event => <button className="event-card event-card-button" key={event.title} onClick={() => openInfo(event.title, `${event.tag} · ${event.text}`)}><small>{event.tag}</small><strong>{event.title}</strong><p>{event.text}</p></button>)}</aside>
   </>
 }
@@ -143,7 +139,7 @@ function Workspace({ session, page, setPage, logout, notify, toast, openInfo }) 
     <main className="classic-page site-width">
       <div className="classic-breadcrumb"><span>INÍCIO</span> / PORTAL ACADÊMICO / {page.toUpperCase()} <b>SEMESTRE {period?.semestre || SEMESTRE}</b></div>
       <div className="portal-columns">
-        <CampusRails nav={nav} page={page} setPage={item => { setPage(item); setError('') }} openInfo={openInfo} />
+        <CampusRails openInfo={openInfo} />
         <section className="content-wrap portal-center">
           {error && <div className="alert alert-error">{error}</div>}
           {role === 'ALUNO' && <StudentView page={page} setPage={setPage} session={session} period={period} periodError={periodError} periodLoading={periodLoading} notify={notify} setError={setError} />}
