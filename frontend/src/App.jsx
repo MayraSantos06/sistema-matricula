@@ -42,7 +42,7 @@ function CampusRails({ openInfo }) {
     { tag: 'SEXTA · 16H', title: 'Rali das fraternidades', text: 'Gramado central' },
   ]
   return <>
-    <aside className="events-rail"><div className="events-heading">AGENDA</div>{events.map(event => <button className="event-card event-card-button" key={event.title} onClick={() => openInfo(event.title, `${event.tag} · ${event.text}`)}><small>{event.tag}</small><strong>{event.title}</strong><p>{event.text}</p></button>)}</aside>
+    <aside className="events-rail"><div className="events-heading"><span>AGENDA</span><small>{events.length} eventos</small></div>{events.map(event => <button className="event-card event-card-button" key={event.title} onClick={() => openInfo(event.title, `${event.tag} · ${event.text}`)}><small>{event.tag}</small><strong>{event.title}</strong><p>{event.text}</p></button>)}</aside>
   </>
 }
 
