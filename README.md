@@ -202,7 +202,7 @@ Também é possível definir as variáveis diretamente no terminal ou na configu
 
 | Variável | Descrição | Exemplo local |
 |---|---|---|
-| `MONGODB_URI` | URI de conexão do MongoDB | Local: `mongodb://localhost:27017/universidade_monstros`; Atlas: URI `mongodb+srv://` do cluster |
+| `MONGODB_URI` | URI de conexão do MongoDB | Local: `mongodb://localhost:27017/sistema-matricula`; Atlas: URI `mongodb+srv://` do cluster |
 | `JWT_SECRET` | Segredo de assinatura com pelo menos 32 caracteres | `troque-por-um-segredo-local-com-32-caracteres` |
 | `PORT` | Porta HTTP da API | `60400` |
 | `FRONTEND_ORIGIN` | Origem permitida pelo CORS | `http://localhost:5173` |
@@ -212,7 +212,7 @@ Nunca publique credenciais reais do Atlas ou tokens no Git.
 
 ### Banco de dados
 
-Crie o banco `universidade_monstros` no Atlas, inclua seu IP na lista de acesso e crie um usuário de banco. No `backend/.env`, use a URI `mongodb+srv://` fornecida em **Connect > Drivers**, com usuário e senha do banco. Se a senha tiver caracteres especiais, codifique-os para URL. A aplicação cria as coleções ao salvar os primeiros documentos. Com `DEMO_MODE=true`, os dados demonstrativos são inseridos na inicialização.
+Crie o banco `sistema-matricula` no Atlas, inclua seu IP na lista de acesso e crie um usuário de banco. No `backend/.env`, use a URI `mongodb+srv://` fornecida em **Connect > Drivers**, com usuário e senha do banco e o caminho `/sistema-matricula` antes dos parâmetros. Se a senha tiver caracteres especiais, codifique-os para URL. A aplicação cria as coleções ao salvar os primeiros documentos. Com `DEMO_MODE=true`, os dados demonstrativos são inseridos na inicialização.
 
 ### Inicialização
 

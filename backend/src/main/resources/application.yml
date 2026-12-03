@@ -5,7 +5,7 @@ spring:
     name: universidade-monstros-matriculas
   data:
     mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/universidade_monstros}
+      uri: ${MONGODB_URI:mongodb://localhost:27017/sistema-matricula}
       auto-index-creation: true
 server:
   port: ${PORT:60400}
