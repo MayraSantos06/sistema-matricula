@@ -37,16 +37,22 @@ public class DadosDemonstracao {
             Usuario fungus = usuarios.findByEmailIgnoreCase("fungus@monstros.edu").orElseGet(() -> usuarios.save(
                     new Usuario("Fungus", "fungus@monstros.edu", codificador.encode("fungus2026"), Papel.ALUNO, "ALU-2026-006", curso.getId())));
             List<Disciplina> oferta = List.of(
-                    new Disciplina("2026.2", "MON101", "Técnicas de Sustos", "Fundamentos de performance e presença de palco.", 4, professor.getId(), curso.getId()),
-                    new Disciplina("2026.2", "MON102", "Portas e Dimensões", "Prática de acesso seguro ao mundo humano.", 4, professor.getId(), curso.getId()),
-                    new Disciplina("2026.2", "MON103", "Engenharia do Grito", "Medição e projeto de sistemas de susto.", 3, professor.getId(), curso.getId()),
-                    new Disciplina("2026.2", "MON104", "Ética no Mundo Humano", "Comunicação responsável entre espécies.", 3, professor.getId(), curso.getId()),
-                    new Disciplina("2026.2", "MON105", "Energia e Risadas", "Novas fontes de energia para a cidade.", 4, professor.getId(), curso.getId()),
-                    new Disciplina("2026.2", "MON106", "Criaturas e Cultura", "História e convivência no campus.", 2, professor.getId(), curso.getId()));
+                    new Disciplina("2026.2", "MON101", "Técnicas de Sustos", "Fundamentos de performance e presença de palco.", 4, professor.getId(), curso.getId(), List.of("SEGUNDA"), "08:00", "09:40"),
+                    new Disciplina("2026.2", "MON102", "Portas e Dimensões", "Prática de acesso seguro ao mundo humano.", 4, professor.getId(), curso.getId(), List.of("TERCA"), "08:00", "09:40"),
+                    new Disciplina("2026.2", "MON103", "Engenharia do Grito", "Medição e projeto de sistemas de susto.", 3, professor.getId(), curso.getId(), List.of("QUARTA"), "08:00", "09:40"),
+                    new Disciplina("2026.2", "MON104", "Ética no Mundo Humano", "Comunicação responsável entre espécies.", 3, professor.getId(), curso.getId(), List.of("QUINTA"), "08:00", "09:40"),
+                    new Disciplina("2026.2", "MON105", "Energia e Risadas", "Novas fontes de energia para a cidade.", 4, professor.getId(), curso.getId(), List.of("SEGUNDA"), "10:00", "11:40"),
+                    new Disciplina("2026.2", "MON106", "Criaturas e Cultura", "História e convivência no campus.", 2, professor.getId(), curso.getId(), List.of("TERCA"), "10:00", "11:40"));
             List<Disciplina> disciplinasSalvas = new java.util.ArrayList<>();
             for (Disciplina exemplo : oferta) {
                 Disciplina salva = disciplinas.findByCodigoAndSemestre(exemplo.getCodigo(), exemplo.getSemestre())
                         .orElseGet(() -> disciplinas.save(exemplo));
+                if (salva.getDiasSemana().isEmpty() || salva.getHorarioInicio() == null || salva.getHorarioFim() == null) {
+                    salva.setDiasSemana(exemplo.getDiasSemana());
+                    salva.setHorarioInicio(exemplo.getHorarioInicio());
+                    salva.setHorarioFim(exemplo.getHorarioFim());
+                    salva = disciplinas.save(salva);
+                }
                 curso.adicionarDisciplina(salva.getId());
                 disciplinasSalvas.add(salva);
             }

@@ -58,7 +58,8 @@ class SecretariaControllerTest {
         var controller = controller();
 
         Disciplina criada = controller.criarDisciplina(new DisciplinaCriacaoRequisicao(
-                "2026.2", "História dos Sustos", "Panorama da universidade.", 3, "professor-1", "curso-1"));
+                "2026.2", "História dos Sustos", "Panorama da universidade.", 3,
+                List.of("SEGUNDA"), "14:00", "15:40", "professor-1", "curso-1"));
 
         assertEquals("MON107", criada.getCodigo());
         verify(cursos).save(curso);

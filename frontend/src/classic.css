@@ -347,3 +347,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .event-card strong{margin:0;color:#244a5c;font:700 13px Georgia,serif}
 .event-card p{margin:0;color:#718088;font:11px/1.35 Arial,sans-serif}
 @media(max-width:650px){.concise-banner{min-height:76px;padding:10px}.concise-banner .banner-content{column-gap:8px}.concise-banner .banner-content h2{font-size:16px}.concise-banner .button-light{padding:7px 8px}}
+
+/* Horários exibidos nas opções, grade e calendário semanal. */
+.course-schedule,.managed-class-schedule{margin:8px 0 12px;color:#456574;font:12px/1.45 Arial,sans-serif}
+.weekday-fields{display:flex;flex-wrap:wrap;gap:7px 12px;margin:2px 0 12px;padding:10px;border:1px solid #cbd5d8}
+.weekday-fields legend{padding:0 5px;color:#536d77;font:700 12px Arial,sans-serif}
+.weekday-fields label{display:flex;align-items:center;gap:5px;color:#294d5f;font:12px Arial,sans-serif}
+.weekday-fields input{accent-color:#17688d}
+.time-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calendar-summary{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 15px;background:#eaf2f4;border:1px solid #cbd9dd}
+.calendar-summary>span{width:38px;height:38px;display:grid;place-items:center;background:#155e86;color:#fff;font-size:21px}
+.calendar-summary>div{flex:1;display:grid;gap:4px;color:#234b60}
+.calendar-summary strong{font:700 15px Georgia,serif}
+.calendar-summary small{font:12px Arial,sans-serif;color:#617982}
+.week-calendar{display:grid;grid-template-columns:repeat(6,minmax(135px,1fr));gap:9px;overflow-x:auto;padding-bottom:5px}
+.calendar-day{min-height:150px;background:#f8faf9;border:1px solid #cbd4d6}
+.calendar-day>header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px;background:#e6eef0;border-bottom:1px solid #ccd7d9;color:#244c61}
+.calendar-day>header strong{font:700 13px Georgia,serif}
+.calendar-day>header small{font:11px Arial,sans-serif;color:#647a82}
+.calendar-class{display:flex;gap:9px;margin:7px;padding:9px;background:#fff;border-left:3px solid #1680a2;box-shadow:0 1px 3px #17394a12}
+.calendar-class time{min-width:43px;display:grid;align-content:start;gap:3px;color:#155e86;font:700 12px Arial,sans-serif}
+.calendar-class time small{color:#67818b;font:11px Arial,sans-serif}
+.calendar-class>div{display:grid;gap:4px;min-width:0}
+.calendar-class>div strong{color:#254a5c;font:700 12px/1.25 Georgia,serif}
+.calendar-class>div small{color:#718188;font:11px Arial,sans-serif}
+.calendar-empty{margin:14px 8px;color:#8a969a;font:12px Arial,sans-serif}
+@media(max-width:850px){.week-calendar{grid-template-columns:repeat(3,minmax(150px,1fr))}}
+@media(max-width:600px){.week-calendar{grid-template-columns:repeat(2,minmax(145px,1fr))}.calendar-summary{flex-wrap:wrap}.calendar-summary>div{min-width:150px}.time-fields{grid-template-columns:1fr}}

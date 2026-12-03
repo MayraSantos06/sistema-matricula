@@ -41,6 +41,8 @@ O tema é lúdico; as regras de negócio são as do enunciado: quatro disciplina
 - Consulta de alunos matriculados por disciplina para professores.
 - Notificação do sistema de cobranças após confirmação das matrículas.
 - Administração de cursos, disciplinas, usuários e períodos pela secretaria.
+- Cadastro de dias e horários por turma, exibidos na grade, no calendário semanal e no portal do professor após o fechamento.
+- Navegação do aluno ajustada ao período: opções durante as inscrições; grade e calendário após o encerramento.
 
 O adaptador de cobrança deste protótipo registra a notificação no log da API. Para conectar um sistema externo real, substitua a implementação de `CobrancaGateway` pelo cliente fornecido por esse sistema.
 

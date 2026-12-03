@@ -53,7 +53,7 @@ public class SecretariaController {
     @GetMapping("/disciplinas") public List<DisciplinaAdministracao> disciplinas() {
         return disciplinas.findAll().stream().map(d -> new DisciplinaAdministracao(d.getId(), d.getSemestre(),
                 d.getCodigo(), d.getNome(), d.getDescricao(), d.getCreditos(), d.getProfessorId(), d.getCursoId(),
-                d.getCapacidade(), d.isAtiva(), inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.PENDENTE)
+                d.getCapacidade(), d.isAtiva(), d.getDiasSemana(), d.getHorarioInicio(), d.getHorarioFim(), inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.PENDENTE)
                 + inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.CONFIRMADA))).toList();
     }
     @PostMapping("/disciplinas") @ResponseStatus(HttpStatus.CREATED)
@@ -61,8 +61,14 @@ public class SecretariaController {
         Usuario professor = usuarios.findById(req.professorId()).orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Professor não encontrado."));
         if (professor.getPapel() != Papel.PROFESSOR) throw new ErroDeDominio(HttpStatus.BAD_REQUEST, "O usuário indicado não é professor.");
         Curso curso = cursos.findById(req.cursoId()).orElseThrow(() -> new ErroDeDominio(HttpStatus.NOT_FOUND, "Curso não encontrado."));
+        var inicio = java.time.LocalTime.parse(req.horarioInicio());
+        var fim = java.time.LocalTime.parse(req.horarioFim());
+        if (!fim.isAfter(inicio)) throw new ErroDeDominio(HttpStatus.BAD_REQUEST, "O horário final deve ser depois do horário inicial.");
+        java.util.Set<String> diasPermitidos = java.util.Set.of("SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO");
+        if (req.diasSemana().stream().anyMatch(dia -> !diasPermitidos.contains(dia)))
+            throw new ErroDeDominio(HttpStatus.BAD_REQUEST, "Selecione dias válidos para a turma.");
         String codigo = proximoCodigoDisciplina();
-        Disciplina disciplina = disciplinas.save(new Disciplina(req.semestre(), codigo, req.nome(), req.descricao(), req.creditos(), req.professorId(), req.cursoId()));
+        Disciplina disciplina = disciplinas.save(new Disciplina(req.semestre(), codigo, req.nome(), req.descricao(), req.creditos(), req.professorId(), req.cursoId(), req.diasSemana(), req.horarioInicio(), req.horarioFim()));
         curso.adicionarDisciplina(disciplina.getId());
         cursos.save(curso);
         return disciplina;
@@ -115,6 +121,7 @@ public class SecretariaController {
 
     public record UsuarioResumo(String id, String nome, String email, String papel, String identificadorAcademico) { }
     public record DisciplinaAdministracao(String id, String semestre, String codigo, String nome, String descricao,
-            int creditos, String professorId, String cursoId, int capacidade, boolean ativa, long inscritos) { }
+            int creditos, String professorId, String cursoId, int capacidade, boolean ativa,
+            List<String> diasSemana, String horarioInicio, String horarioFim, long inscritos) { }
     public record ProfessorAlocacaoRequisicao(@jakarta.validation.constraints.NotBlank String professorId) { }
 }
