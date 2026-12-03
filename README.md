@@ -2,7 +2,7 @@
 
 > Uma experiência acadêmica monstruosamente organizada: alunos escolhem disciplinas, professores acompanham turmas e a secretaria prepara cada semestre.
 
-![Java](https://img.shields.io/badge/Java-25-orange) ![Spring%20Boot](https://img.shields.io/badge/Spring%20Boot-4.0.x-6DB33F) ![React](https://img.shields.io/badge/React-Vite-646CFF) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248) ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
+![Java](https://img.shields.io/badge/Java-25-orange) ![Spring%20Boot](https://img.shields.io/badge/Spring%20Boot-4.0.x-6DB33F) ![React](https://img.shields.io/badge/React-Vite-646CFF) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248) ![Status](https://img.shields.io/badge/status-prot%C3%B3tipo%20acad%C3%AAmico-blue)
 
 ## Índice
 
@@ -20,6 +20,7 @@
 
 ## Links úteis
 
+- Repositório GitHub: [MayraSantos06/sistema-matricula](https://github.com/MayraSantos06/sistema-matricula).
 - Protótipo local: instruções em [Instalação e execução](#instalação-e-execução).
 - Documentos do projeto: diretório [`docs/`](docs/).
 - Template de referência: [template_README.md](https://github.com/joaopauloaramuni/desenvolvimento-e-integracao-de-aplicacoes-web/blob/main/TEMPLATES/template_README.md).
@@ -267,7 +268,15 @@ docs/          histórias, regras e diagramas do projeto
 
 ## Demonstração
 
-Em desenvolvimento. Capturas de tela serão adicionadas após a execução do protótipo.
+Com `DEMO_MODE=true` e a API e o front-end em execução, apresente o fluxo nesta ordem:
+
+1. Entre como Secretaria (`secretaria@monstros.edu`) e confirme ou abra o período `2026.2`.
+2. Entre como Mike (`mike@monstros.edu`), confira as disciplinas com dias e horários e registre quatro primeiras opções e até duas alternativas.
+3. Volte à Secretaria e encerre o período para processar as turmas.
+4. Entre novamente como Mike e mostre **Minha grade** e **Calendário** com as disciplinas confirmadas.
+5. Entre como professor (`sulley@monstros.edu`) para consultar as turmas e as listas de alunos confirmados.
+
+As senhas de demonstração estão na seção [Inicialização](#inicialização).
 
 ## Testes
 
