@@ -72,10 +72,11 @@ public class DadosDemonstracao {
                 }
             }
             cursos.save(curso);
-            List<Usuario> alunosDemo = List.of(boo, celia, randall, george, fungus);
+            List<Usuario> alunosDemo = List.of(mike, boo, celia, randall, george, fungus);
             List<List<Integer>> escolhasDemo = List.of(
                     List.of(0, 1, 2, 3), List.of(0, 1, 2, 3),
-                    List.of(0, 1, 4, 5), List.of(2, 3, 4, 5), List.of(0, 1, 4, 5));
+                    List.of(0, 1, 2, 3), List.of(0, 1, 4, 5),
+                    List.of(2, 3, 4, 5), List.of(0, 1, 4, 5));
             for (int alunoIndex = 0; alunoIndex < alunosDemo.size(); alunoIndex++) {
                 Usuario alunoDemo = alunosDemo.get(alunoIndex);
                 if (inscricoes.findByAlunoIdAndSemestreOrderByOrdem(alunoDemo.getId(), "2026.2").isEmpty()) {
