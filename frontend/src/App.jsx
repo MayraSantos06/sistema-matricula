@@ -130,8 +130,8 @@ function App() {
     })[title] || 'Consulte a secretaria acadêmica para mais informações sobre esta atividade.'
     setInfo({ title, description: content })
   }
-  function login(data) { localStorage.setItem('um-session', JSON.stringify(data)); setSession(data) }
-  function logout() { localStorage.removeItem('um-session'); setSession(null) }
+  function login(data) { localStorage.setItem('um-session', JSON.stringify(data)); setPage('Visão geral'); setSession(data) }
+  function logout() { localStorage.removeItem('um-session'); setPage('Visão geral'); setSession(null) }
   useEffect(() => {
     if (!session?.token) return
     const expiration = tokenExpiration(session.token)
