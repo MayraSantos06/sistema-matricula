@@ -196,7 +196,7 @@ function StudentView({ page, setPage, session, period, periodError, periodLoadin
     setError('')
     try {
       await request(`/matriculas/minhas?semestre=${encodeURIComponent(currentSemester)}`, { token: session.token, method: 'PUT', body: JSON.stringify({ primeirasOpcoes: selected, alternativas: alternatives }) })
-      setSaved(true); notify('Suas opções foram salvas com sucesso!'); refresh()
+      setSaved(true); await refresh(); setPage('Minhas opções'); notify('Suas opções foram salvas com sucesso!')
     } catch (e) { setError(e.message) }
   }
   async function cancel() {
