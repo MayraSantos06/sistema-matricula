@@ -214,6 +214,9 @@ button,input,select{font-family:Arial,sans-serif}
 .option-summary>div{display:grid;gap:4px;flex:1}
 .option-summary strong{font:700 11px Georgia,serif;color:#234b60}
 .option-summary small{font:8px Arial,sans-serif;color:#6c7c81}
+.option-summary>.action-buttons{display:flex;flex:0 0 auto;align-items:center;gap:6px}
+.option-summary .button{padding:6px 9px;font-size:9px;gap:6px;line-height:1.1}
+.option-summary .button-primary span{font-size:12px;line-height:10px}
 .choice-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
 .choice-panel{min-width:0;border:1px solid #c6cccf;background:#fff}
 .choice-panel-title{display:flex;align-items:center;gap:8px;padding:9px;background:#e6edef;border-bottom:1px solid #c6cccf}
