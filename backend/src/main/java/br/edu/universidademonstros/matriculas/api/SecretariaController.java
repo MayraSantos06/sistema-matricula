@@ -93,6 +93,12 @@ public class SecretariaController {
                 disciplina.setAtiva(true);
                 disciplinas.save(disciplina);
             });
+            for (StatusInscricao status : StatusInscricao.values()) {
+                if (status == StatusInscricao.PENDENTE) continue;
+                List<Inscricao> opcoesAnteriores = inscricoes.findBySemestreAndStatus(req.semestre(), status);
+                opcoesAnteriores.forEach(inscricao -> inscricao.setStatus(StatusInscricao.PENDENTE));
+                if (!opcoesAnteriores.isEmpty()) inscricoes.saveAll(opcoesAnteriores);
+            }
             return periodos.save(periodo);
         }
         return periodos.save(new PeriodoMatricula(req.semestre(), req.inicio(), req.fim(), StatusPeriodo.ABERTO));

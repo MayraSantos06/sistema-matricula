@@ -6,6 +6,9 @@ const demo = [
   { email: 'mike@monstros.edu', senha: 'mike2026', papel: 'Aluno' },
   { email: 'boo@monstros.edu', senha: 'boo2026', papel: 'Boo' },
   { email: 'celia@monstros.edu', senha: 'celia2026', papel: 'Celia' },
+  { email: 'randall@monstros.edu', senha: 'randall2026', papel: 'Randall' },
+  { email: 'george@monstros.edu', senha: 'george2026', papel: 'George' },
+  { email: 'fungus@monstros.edu', senha: 'fungus2026', papel: 'Fungus' },
   { email: 'sulley@monstros.edu', senha: 'sulley2026', papel: 'Professor' },
   { email: 'secretaria@monstros.edu', senha: 'roz2026', papel: 'Secretaria' },
 ]

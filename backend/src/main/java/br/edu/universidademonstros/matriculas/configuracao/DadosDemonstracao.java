@@ -30,6 +30,12 @@ public class DadosDemonstracao {
                     new Usuario("Boo", "boo@monstros.edu", codificador.encode("boo2026"), Papel.ALUNO, "ALU-2026-002", curso.getId())));
             Usuario celia = usuarios.findByEmailIgnoreCase("celia@monstros.edu").orElseGet(() -> usuarios.save(
                     new Usuario("Celia", "celia@monstros.edu", codificador.encode("celia2026"), Papel.ALUNO, "ALU-2026-003", curso.getId())));
+            Usuario randall = usuarios.findByEmailIgnoreCase("randall@monstros.edu").orElseGet(() -> usuarios.save(
+                    new Usuario("Randall Boggs", "randall@monstros.edu", codificador.encode("randall2026"), Papel.ALUNO, "ALU-2026-004", curso.getId())));
+            Usuario george = usuarios.findByEmailIgnoreCase("george@monstros.edu").orElseGet(() -> usuarios.save(
+                    new Usuario("George Sanderson", "george@monstros.edu", codificador.encode("george2026"), Papel.ALUNO, "ALU-2026-005", curso.getId())));
+            Usuario fungus = usuarios.findByEmailIgnoreCase("fungus@monstros.edu").orElseGet(() -> usuarios.save(
+                    new Usuario("Fungus", "fungus@monstros.edu", codificador.encode("fungus2026"), Papel.ALUNO, "ALU-2026-006", curso.getId())));
             List<Disciplina> oferta = List.of(
                     new Disciplina("2026.2", "MON101", "Técnicas de Sustos", "Fundamentos de performance e presença de palco.", 4, professor.getId(), curso.getId()),
                     new Disciplina("2026.2", "MON102", "Portas e Dimensões", "Prática de acesso seguro ao mundo humano.", 4, professor.getId(), curso.getId()),
@@ -45,11 +51,19 @@ public class DadosDemonstracao {
                 disciplinasSalvas.add(salva);
             }
             cursos.save(curso);
-            for (Usuario alunoDemo : List.of(boo, celia)) {
+            List<Usuario> alunosDemo = List.of(boo, celia, randall, george, fungus);
+            List<List<Integer>> escolhasDemo = List.of(
+                    List.of(0, 1, 2, 3), List.of(0, 1, 2, 3),
+                    List.of(0, 1, 4, 5), List.of(2, 3, 4, 5), List.of(0, 1, 4, 5));
+            for (int alunoIndex = 0; alunoIndex < alunosDemo.size(); alunoIndex++) {
+                Usuario alunoDemo = alunosDemo.get(alunoIndex);
                 if (inscricoes.findByAlunoIdAndSemestreOrderByOrdem(alunoDemo.getId(), "2026.2").isEmpty()) {
                     List<Inscricao> opcoesIniciais = new java.util.ArrayList<>();
-                    for (int i = 0; i < Math.min(4, disciplinasSalvas.size()); i++)
-                        opcoesIniciais.add(new Inscricao(alunoDemo.getId(), disciplinasSalvas.get(i).getId(), "2026.2", i + 1, TipoOpcao.PRIMEIRA_OPCAO));
+                    for (int i = 0; i < escolhasDemo.get(alunoIndex).size(); i++) {
+                        int disciplinaIndex = escolhasDemo.get(alunoIndex).get(i);
+                        if (disciplinaIndex < disciplinasSalvas.size())
+                            opcoesIniciais.add(new Inscricao(alunoDemo.getId(), disciplinasSalvas.get(disciplinaIndex).getId(), "2026.2", i + 1, TipoOpcao.PRIMEIRA_OPCAO));
+                    }
                     inscricoes.saveAll(opcoesIniciais);
                 }
             }

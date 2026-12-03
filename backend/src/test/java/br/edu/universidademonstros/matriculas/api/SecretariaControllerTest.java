@@ -1,9 +1,15 @@
 package br.edu.universidademonstros.matriculas.api;
 
 import br.edu.universidademonstros.matriculas.api.dto.DisciplinaCriacaoRequisicao;
+import br.edu.universidademonstros.matriculas.api.dto.PeriodoCriacaoRequisicao;
 import br.edu.universidademonstros.matriculas.dominio.Curso;
 import br.edu.universidademonstros.matriculas.dominio.Disciplina;
+import br.edu.universidademonstros.matriculas.dominio.Inscricao;
 import br.edu.universidademonstros.matriculas.dominio.Papel;
+import br.edu.universidademonstros.matriculas.dominio.PeriodoMatricula;
+import br.edu.universidademonstros.matriculas.dominio.StatusInscricao;
+import br.edu.universidademonstros.matriculas.dominio.StatusPeriodo;
+import br.edu.universidademonstros.matriculas.dominio.TipoOpcao;
 import br.edu.universidademonstros.matriculas.dominio.Usuario;
 import br.edu.universidademonstros.matriculas.repositorio.CursoRepository;
 import br.edu.universidademonstros.matriculas.repositorio.DisciplinaRepository;
@@ -21,6 +27,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -67,6 +74,27 @@ class SecretariaControllerTest {
                 new SecretariaController.ProfessorAlocacaoRequisicao("aluno-1")));
 
         verify(disciplinas, never()).save(any(Disciplina.class));
+    }
+
+    @Test
+    void reabrePeriodoEReativaTurmasEOpcoesCanceladas() {
+        PeriodoMatricula periodo = new PeriodoMatricula("2026.2", Instant.now().minusSeconds(3600),
+                Instant.now().minusSeconds(10), StatusPeriodo.ENCERRADO);
+        when(periodos.findBySemestre("2026.2")).thenReturn(Optional.of(periodo));
+        Disciplina cancelada = new Disciplina("2026.2", "MON101", "Técnicas de Sustos", "", 4, "prof", "curso");
+        cancelada.setAtiva(false);
+        when(disciplinas.findBySemestre("2026.2")).thenReturn(List.of(cancelada));
+        Inscricao inscricao = new Inscricao("aluno-1", "disciplina-1", "2026.2", 1, TipoOpcao.PRIMEIRA_OPCAO);
+        inscricao.setStatus(StatusInscricao.DISCIPLINA_CANCELADA);
+        when(inscricoes.findBySemestreAndStatus(eq("2026.2"), any(StatusInscricao.class)))
+                .thenAnswer(chamada -> chamada.getArgument(1) == StatusInscricao.DISCIPLINA_CANCELADA ? List.of(inscricao) : List.of());
+
+        controller().abrirPeriodo(new PeriodoCriacaoRequisicao("2026.2", Instant.now().minusSeconds(60), Instant.now().plusSeconds(3600)));
+
+        assertEquals(StatusPeriodo.ABERTO, periodo.getStatus());
+        assertTrue(cancelada.isAtiva());
+        assertEquals(StatusInscricao.PENDENTE, inscricao.getStatus());
+        verify(inscricoes).saveAll(List.of(inscricao));
     }
 
     private SecretariaController controller() {

@@ -205,10 +205,13 @@ notepad backend\.env
 | Aluno (Mike) | `mike@monstros.edu` | `mike2026` |
 | Aluna de demonstração (Boo) | `boo@monstros.edu` | `boo2026` |
 | Aluna de demonstração (Celia) | `celia@monstros.edu` | `celia2026` |
+| Aluno de demonstração (Randall) | `randall@monstros.edu` | `randall2026` |
+| Aluno de demonstração (George) | `george@monstros.edu` | `george2026` |
+| Aluno de demonstração (Fungus) | `fungus@monstros.edu` | `fungus2026` |
 | Professor (Sulley) | `sulley@monstros.edu` | `sulley2026` |
 | Secretaria (Roz) | `secretaria@monstros.edu` | `roz2026` |
 
-No modo demo, Boo e Celia recebem quatro opções principais nas mesmas turmas iniciais. Assim, quando Mike escolhe essas turmas e a Secretaria fecha as matrículas, elas atingem o mínimo de três estudantes e a grade dele pode ser demonstrada sem remover essa regra de negócio.
+No modo demo, cinco alunos recebem opções principais distribuídas pelas seis turmas iniciais. Assim, as disciplinas alcançam o mínimo de três inscritos e Mike pode conferir uma grade confirmada depois do encerramento.
 
 Essas credenciais são apenas para desenvolvimento local. Não habilite o modo demo em produção.
 
