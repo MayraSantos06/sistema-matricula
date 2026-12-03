@@ -167,30 +167,37 @@ Regras detalhadas e histórias de usuário estão em [`docs/requisitos-e-histori
 
 ### Variáveis de ambiente
 
-Back-end (`backend/.env` não é carregado automaticamente; exporte as variáveis no terminal ou use sua configuração local da IDE):
+O back-end carrega `backend/.env` automaticamente, tanto ao iniciar pela raiz quanto pela pasta `backend`. O arquivo fica fora do Git. Copie o modelo e altere os valores na sua máquina:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Também é possível definir as variáveis diretamente no terminal ou na configuração local da IDE.
 
 | Variável | Descrição | Exemplo local |
 |---|---|---|
-| `MONGODB_URI` | URI de conexão do MongoDB | `mongodb://localhost:27017/universidade_monstros` |
+| `MONGODB_URI` | URI de conexão do MongoDB | Local: `mongodb://localhost:27017/universidade_monstros`; Atlas: URI `mongodb+srv://` do cluster |
 | `JWT_SECRET` | Segredo de assinatura com pelo menos 32 caracteres | `troque-por-um-segredo-local-com-32-caracteres` |
+| `PORT` | Porta HTTP da API | `60400` |
 | `FRONTEND_ORIGIN` | Origem permitida pelo CORS | `http://localhost:5173` |
+| `DEMO_MODE` | Insere contas e dados de demonstração na inicialização | `true` |
 
 Nunca publique credenciais reais do Atlas ou tokens no Git.
 
 ### Banco de dados
 
-Crie um banco `universidade_monstros` no Atlas, permita a conexão do seu IP e configure `MONGODB_URI`. Os documentos são criados pelo Spring Data quando usados. Dados demonstrativos podem ser carregados pela interface de administração.
+Crie o banco `universidade_monstros` no Atlas, inclua seu IP na lista de acesso e crie um usuário de banco. No `backend/.env`, use a URI `mongodb+srv://` fornecida em **Connect > Drivers**, com usuário e senha do banco. Se a senha tiver caracteres especiais, codifique-os para URL. A aplicação cria as coleções ao salvar os primeiros documentos. Com `DEMO_MODE=true`, os dados demonstrativos são inseridos na inicialização.
 
 ### Inicialização
 
-Para habilitar contas e dados demonstrativos, defina `DEMO_MODE=true` no terminal da API. O modo demo cria:
+Para habilitar contas e dados demonstrativos, mantenha `DEMO_MODE=true` no `backend/.env` durante o desenvolvimento. O modo demo cria:
 
 No PowerShell, antes de iniciar a API:
 
 ```powershell
-$env:DEMO_MODE = "true"
-$env:MONGODB_URI = "mongodb://localhost:27017/universidade_monstros"
-$env:JWT_SECRET = "use-um-segredo-local-com-pelo-menos-32-caracteres"
+Copy-Item backend\.env.example backend\.env
+notepad backend\.env
 ```
 
 | Perfil | E-mail | Senha |
@@ -207,7 +214,7 @@ Terminal 1 — API (execute a partir da raiz do repositório):
 .\mvnw.cmd -f backend\pom.xml spring-boot:run
 ```
 
-Antes, configure `DEMO_MODE`, `MONGODB_URI` e `JWT_SECRET` nesse mesmo terminal, conforme a seção acima. O MongoDB local precisa estar em execução; para Atlas, use a URI do seu cluster.
+Antes, copie e configure `backend/.env` conforme a seção acima. Se usar MongoDB local, confirme que o serviço está em execução; no Atlas, confirme que o IP está liberado.
 
 Terminal 2 — interface (também a partir da raiz):
 
