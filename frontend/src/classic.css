@@ -248,3 +248,18 @@ button,input,select{font-family:Arial,sans-serif}
 @media(max-width:650px){.classic-footer{display:flex}.app-shell .welcome-row h1{font-size:24px}}
 @media(max-width:650px){.table-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(56px,.65fr);gap:6px;padding-inline:6px}.table-row>span{min-width:0;overflow-wrap:anywhere}.table-row.table-header{font-size:11px!important}.classic-footer{gap:12px;font-size:9px}}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e3aa35;outline-offset:2px}
+
+/* Navegação lateral compacta e destaque sem fotografia. */
+.portal-columns{grid-template-columns:96px minmax(0,1fr) 172px}
+.campus-left-rail{position:sticky;top:8px;padding:6px 4px;background:#f1f2f2;box-shadow:none}
+.rail-heading{padding:7px 2px;background:transparent;color:#47677a;text-align:center;font-size:10px}
+.rail-menu{gap:3px;margin:4px 0}
+.rail-menu button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 3px;border:0;background:transparent;text-align:center;color:#075d8b;font-size:11px;line-height:1.15}
+.rail-menu button span{width:auto;color:#0878ab;font-size:20px;line-height:1}
+.rail-menu button.current{border-left:3px solid #e65b36;background:#fff;color:#d94e2d;font-weight:700}
+.login-aside{background:linear-gradient(145deg,#0b5e87,#16496a 62%,#223c58);border-left:5px solid #d0dce0}
+.login-aside:before{background:linear-gradient(0deg,#0b243d88,transparent 62%)}
+.login-aside:after{opacity:.07;background-size:42px 42px}
+.login-campus-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 54%}
+@media(max-width:1100px){.portal-columns{grid-template-columns:96px minmax(0,1fr) 160px}}
+@media(max-width:850px){.portal-columns{grid-template-columns:96px minmax(0,1fr)}}

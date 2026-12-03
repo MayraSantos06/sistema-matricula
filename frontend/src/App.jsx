@@ -45,7 +45,6 @@ function CampusRails({ nav, page, setPage, openInfo }) {
     <aside className="campus-left-rail">
       <div className="rail-heading">ACESSO RÁPIDO</div>
       <div className="rail-menu">{nav.map((item, i) => <button key={item} className={page === item ? 'current' : ''} onClick={() => setPage(item)}><span>{['▣', '◈', '✦', '▤'][i % 4]}</span>{item}</button>)}</div>
-      <button className="rail-store-link" onClick={() => openInfo('Loja MU')}>Loja da universidade ↗</button>
     </aside>
     <aside className="events-rail"><div className="events-heading">AGENDA</div>{events.map(event => <button className="event-card event-card-button" key={event.title} onClick={() => openInfo(event.title, `${event.tag} · ${event.text}`)}><small>{event.tag}</small><strong>{event.title}</strong><p>{event.text}</p></button>)}</aside>
   </>
