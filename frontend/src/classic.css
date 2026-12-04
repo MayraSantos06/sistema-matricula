@@ -300,6 +300,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .billing-table-row{grid-template-columns:minmax(125px,.85fr) minmax(220px,1.7fr) minmax(135px,.9fr)}
 .billing-table-row .person-cell{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .billing-table-row .person-cell small{color:#687982;font-size:11px!important;font-weight:400}
+.course-price{display:flex;align-items:baseline;gap:7px;margin:11px 0 3px;color:#1e5870}
+.course-price strong{font-size:16px;font-weight:700}
+.course-price small,.semester-price,.finance-state{display:block;color:#71818a;font-size:11px!important}
+.finance-item{display:block;margin:2px 0}
+.billing-table-row>strong{display:flex;flex-direction:column;align-items:flex-start}
+.billing-table-row .finance-state{font-weight:400}
 @media(max-width:650px){.billing-table-row{grid-template-columns:minmax(100px,.8fr) minmax(155px,1.5fr) minmax(115px,.9fr);overflow-x:auto}}
 .app-shell .tag-confirmed,.app-shell .code-pill{font-size:11px!important}
 .secretary-banner{min-height:104px;margin-bottom:12px;padding:16px 20px}

@@ -5,6 +5,8 @@ import br.edu.universidademonstros.matriculas.dominio.*;
 import br.edu.universidademonstros.matriculas.repositorio.*;
 import br.edu.universidademonstros.matriculas.servico.ErroDeDominio;
 import br.edu.universidademonstros.matriculas.servico.FechamentoSemestreService;
+import br.edu.universidademonstros.matriculas.servico.PrecificacaoService;
+import br.edu.universidademonstros.matriculas.servico.ResumoFinanceiroService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,12 +29,17 @@ public class SecretariaController {
     private final NotificacaoCobrancaRepository notificacoesCobranca;
     private final PasswordEncoder passwordEncoder;
     private final FechamentoSemestreService fechamento;
+    private final PrecificacaoService precificacao;
+    private final ResumoFinanceiroService financeiro;
     public SecretariaController(UsuarioRepository usuarios, DisciplinaRepository disciplinas, CursoRepository cursos,
             PeriodoMatriculaRepository periodos, InscricaoRepository inscricoes, PasswordEncoder passwordEncoder,
-            FechamentoSemestreService fechamento, NotificacaoCobrancaRepository notificacoesCobranca) {
+            FechamentoSemestreService fechamento, NotificacaoCobrancaRepository notificacoesCobranca,
+            PrecificacaoService precificacao, ResumoFinanceiroService financeiro) {
         this.usuarios = usuarios; this.disciplinas = disciplinas; this.cursos = cursos; this.periodos = periodos;
         this.inscricoes = inscricoes; this.passwordEncoder = passwordEncoder; this.fechamento = fechamento;
         this.notificacoesCobranca = notificacoesCobranca;
+        this.precificacao = precificacao;
+        this.financeiro = financeiro;
     }
 
     @GetMapping("/usuarios") public List<UsuarioResumo> usuarios() {
@@ -55,7 +62,7 @@ public class SecretariaController {
     @GetMapping("/disciplinas") public List<DisciplinaAdministracao> disciplinas() {
         return disciplinas.findAll().stream().map(d -> new DisciplinaAdministracao(d.getId(), d.getSemestre(),
                 d.getCodigo(), d.getNome(), d.getDescricao(), d.getCreditos(), d.getProfessorId(), d.getCursoId(),
-                d.getCapacidade(), d.isAtiva(), d.getDiasSemana(), d.getHorarioInicio(), d.getHorarioFim(), inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.PENDENTE)
+                d.getCapacidade(), d.isAtiva(), d.getDiasSemana(), d.getHorarioInicio(), d.getHorarioFim(), precificacao.valorDaDisciplina(d), inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.PENDENTE)
                 + inscricoes.countByDisciplinaIdAndStatus(d.getId(), StatusInscricao.CONFIRMADA))).toList();
     }
     @PostMapping("/disciplinas") @ResponseStatus(HttpStatus.CREATED)
@@ -70,7 +77,7 @@ public class SecretariaController {
         if (req.diasSemana().stream().anyMatch(dia -> !diasPermitidos.contains(dia)))
             throw new ErroDeDominio(HttpStatus.BAD_REQUEST, "Selecione dias válidos para a turma.");
         String codigo = proximoCodigoDisciplina();
-        Disciplina disciplina = disciplinas.save(new Disciplina(req.semestre(), codigo, req.nome(), req.descricao(), req.creditos(), req.professorId(), req.cursoId(), req.diasSemana(), req.horarioInicio(), req.horarioFim()));
+        Disciplina disciplina = disciplinas.save(new Disciplina(req.semestre(), codigo, req.nome(), req.descricao(), req.creditos(), req.professorId(), req.cursoId(), req.diasSemana(), req.horarioInicio(), req.horarioFim(), precificacao.valorCadastro(req.creditos(), req.valor())));
         curso.adicionarDisciplina(disciplina.getId());
         cursos.save(curso);
         return disciplina;
@@ -117,8 +124,13 @@ public class SecretariaController {
     @GetMapping("/cobrancas/notificacoes")
     public List<NotificacaoCobrancaResposta> notificacoesCobranca(@RequestParam String semestre) {
         return notificacoesCobranca.findBySemestreOrderByEnviadaEmDesc(semestre).stream()
-                .map(n -> new NotificacaoCobrancaResposta(n.getId(), n.getSemestre(), n.getAlunoId(), n.getDisciplinasIds(), n.getEnviadaEm()))
+                .map(n -> new NotificacaoCobrancaResposta(n.getId(), n.getSemestre(), n.getAlunoId(), n.getDisciplinasIds(), n.getValoresDisciplinas(), n.getValorTotal(), n.getEnviadaEm()))
                 .toList();
+    }
+
+    @GetMapping("/cobrancas/resumo")
+    public List<ResumoFinanceiroService.ResumoAluno> resumoFinanceiro(@RequestParam String semestre) {
+        return financeiro.consultarSecretaria(semestre);
     }
 
     @PostMapping("/cobrancas/notificacoes/{semestre}/sincronizar")
@@ -136,8 +148,9 @@ public class SecretariaController {
     public record UsuarioResumo(String id, String nome, String email, String papel, String identificadorAcademico) { }
     public record DisciplinaAdministracao(String id, String semestre, String codigo, String nome, String descricao,
             int creditos, String professorId, String cursoId, int capacidade, boolean ativa,
-            List<String> diasSemana, String horarioInicio, String horarioFim, long inscritos) { }
+            List<String> diasSemana, String horarioInicio, String horarioFim, java.math.BigDecimal valor, long inscritos) { }
     public record ProfessorAlocacaoRequisicao(@jakarta.validation.constraints.NotBlank String professorId) { }
     public record NotificacaoCobrancaResposta(String id, String semestre, String alunoId, List<String> disciplinasIds,
+            Map<String, java.math.BigDecimal> valoresDisciplinas, java.math.BigDecimal valorTotal,
             java.time.Instant enviadaEm) { }
 }

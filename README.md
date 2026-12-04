@@ -49,9 +49,10 @@ O tema é lúdico; as regras de negócio são as do enunciado: quatro disciplina
 - Notificação do sistema de cobranças após confirmação das matrículas.
 - Administração de cursos, disciplinas, usuários e períodos pela secretaria.
 - Cadastro de dias e horários por turma, exibidos na grade, no calendário semanal e no portal do professor após o fechamento.
+- Valor semestral por disciplina, previsão do custo para o aluno e resumo financeiro de todos os alunos para a Secretaria. O padrão demonstrativo é R$ 125,00 por crédito (`VALOR_POR_CREDITO`); a Secretaria pode definir um valor personalizado no cadastro.
 - Navegação do aluno ajustada ao período: opções durante as inscrições; grade e calendário após o encerramento.
 
-O adaptador de cobrança deste protótipo persiste no MongoDB uma notificação por aluno e semestre, com as disciplinas confirmadas e a data do envio. A aba **Cobranças** permite conferir os registros. Como o enunciado não fornece endereço nem contrato de uma API financeira, este módulo demonstra a integração por uma porta substituível; quando a universidade fornecer a API real, o adaptador poderá encaminhar o mesmo evento a ela.
+O adaptador de cobrança deste protótipo persiste no MongoDB uma notificação por aluno e semestre, com as disciplinas confirmadas, os preços individuais, o total e a data do envio. A aba **Cobranças** permite conferir os registros e o resumo financeiro dos alunos. Como o enunciado não fornece endereço nem contrato de uma API financeira, este módulo demonstra a integração por uma porta substituível; quando a universidade fornecer a API real, o adaptador poderá encaminhar o mesmo evento a ela.
 
 ## Histórias de usuário
 
@@ -107,6 +108,7 @@ flowchart LR
   SVC --> REP[Spring Data MongoDB]
   REP --> DB[(MongoDB Atlas)]
   SVC --> BILL[Porta de cobrança]
+  SVC --> PRICE[Serviço financeiro]
 ```
 
 ### Casos de uso
@@ -155,6 +157,7 @@ classDiagram
     +String nome
     +String descricao
     +int creditos
+    +BigDecimal valor
     +int capacidade
     +List~String~ diasSemana
     +String horarioInicio
@@ -185,6 +188,8 @@ classDiagram
     +String semestre
     +String alunoId
     +List~String~ disciplinasIds
+    +Map valoresDisciplinas
+    +BigDecimal valorTotal
     +Instant enviadaEm
   }
   class CobrancaGateway {

@@ -5,6 +5,7 @@ export const weekdays = [
   { id: 'SEXTA', label: 'Sexta' }, { id: 'SABADO', label: 'Sábado' },
 ]
 export const weekdayLabel = id => weekdays.find(day => day.id === id)?.label || id
+export const formatarMoeda = valor => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(valor) || 0)
 export const demo = [
   { email: 'mike@monstros.edu', senha: 'mike2026', papel: 'Aluno' },
   { email: 'boo@monstros.edu', senha: 'boo2026', papel: 'Boo' },

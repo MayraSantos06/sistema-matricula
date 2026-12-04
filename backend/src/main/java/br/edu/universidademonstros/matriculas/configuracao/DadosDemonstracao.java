@@ -2,6 +2,7 @@ package br.edu.universidademonstros.matriculas.configuracao;
 
 import br.edu.universidademonstros.matriculas.dominio.*;
 import br.edu.universidademonstros.matriculas.repositorio.*;
+import br.edu.universidademonstros.matriculas.servico.PrecificacaoService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -15,7 +16,8 @@ import java.util.List;
 public class DadosDemonstracao {
     @Bean CommandLineRunner carregarDadosDemo(@Value("${app.seed.demo:false}") boolean habilitado,
             UsuarioRepository usuarios, DisciplinaRepository disciplinas, CursoRepository cursos,
-            PeriodoMatriculaRepository periodos, InscricaoRepository inscricoes, PasswordEncoder codificador) {
+            PeriodoMatriculaRepository periodos, InscricaoRepository inscricoes, PasswordEncoder codificador,
+            PrecificacaoService precificacao) {
         return args -> {
             if (!habilitado) return;
             usuarios.findByEmailIgnoreCase("secretaria@monstros.edu").orElseGet(() -> usuarios.save(
@@ -47,10 +49,11 @@ public class DadosDemonstracao {
             for (Disciplina exemplo : oferta) {
                 Disciplina salva = disciplinas.findByCodigoAndSemestre(exemplo.getCodigo(), exemplo.getSemestre())
                         .orElseGet(() -> disciplinas.save(exemplo));
-                if (salva.getDiasSemana().isEmpty() || salva.getHorarioInicio() == null || salva.getHorarioFim() == null) {
+                if (salva.getDiasSemana().isEmpty() || salva.getHorarioInicio() == null || salva.getHorarioFim() == null || salva.getValor() == null) {
                     salva.setDiasSemana(exemplo.getDiasSemana());
                     salva.setHorarioInicio(exemplo.getHorarioInicio());
                     salva.setHorarioFim(exemplo.getHorarioFim());
+                    if (salva.getValor() == null) salva.setValor(precificacao.calcularValorPadrao(salva.getCreditos()));
                     salva = disciplinas.save(salva);
                 }
                 curso.adicionarDisciplina(salva.getId());

@@ -16,6 +16,7 @@ Base local: `http://localhost:60400/api`. Exceto pelo login, as rotas exigem `Au
 |---|---|---|
 | `GET` | `/disciplinas?semestre=2026.2` | Consultar oferta, vagas, dias e horários das turmas. |
 | `GET` | `/matriculas/minhas?semestre=2026.2` | Consultar próprias opções. |
+| `GET` | `/matriculas/minhas/resumo-financeiro?semestre=2026.2` | Consultar valores individuais e total previsto/confirmado do aluno autenticado. |
 | `PUT` | `/matriculas/minhas?semestre=2026.2` | Salvar quatro primeiras opções e até duas alternativas. |
 | `DELETE` | `/matriculas/minhas?semestre=2026.2` | Cancelar escolhas durante o período aberto. |
 
@@ -27,6 +28,8 @@ Exemplo de envio:
   "alternativas": ["id-disciplina-5", "id-disciplina-6"]
 }
 ```
+
+Cada disciplina expõe seu valor em reais. Durante o período aberto, o serviço financeiro soma as primeiras opções; as alternativas aparecem com seus valores, mas não entram na previsão inicial. Depois do fechamento, o total considera somente as disciplinas confirmadas.
 
 ## Professor
 
@@ -43,11 +46,12 @@ As rotas a seguir exigem papel `SECRETARIA`.
 |---|---|---|
 | `GET`, `POST` | `/secretaria/usuarios` | Listar pessoas (sem hashes) e criar conta. |
 | `GET`, `POST` | `/secretaria/cursos` | Listar e cadastrar cursos. |
-| `GET`, `POST` | `/secretaria/disciplinas` | Listar e cadastrar disciplinas vinculadas a curso e professor, com dias e horários. |
+| `GET`, `POST` | `/secretaria/disciplinas` | Listar e cadastrar disciplinas vinculadas a curso e professor, com dias, horários e valor. |
 | `PUT` | `/secretaria/disciplinas/{id}/professor` | Alocar um professor à turma. |
 | `POST` | `/secretaria/periodos` | Criar período aberto. |
 | `POST` | `/secretaria/periodos/{semestre}/encerrar` | Processar turmas e avisos de cobrança. |
 | `GET` | `/secretaria/cobrancas/notificacoes?semestre=2026.2` | Consultar notificações de cobrança persistidas após fechamento. |
+| `GET` | `/secretaria/cobrancas/resumo?semestre=2026.2` | Consultar disciplinas, preços e total de cada aluno. |
 | `POST` | `/secretaria/cobrancas/notificacoes/2026.2/sincronizar` | Gerar ou atualizar avisos para matrículas já confirmadas em período encerrado. |
 | `GET` | `/periodos/atual` | Consultar o período aberto. |
 

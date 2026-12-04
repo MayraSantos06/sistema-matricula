@@ -21,3 +21,5 @@ app:
     origin: ${FRONTEND_ORIGIN:http://localhost:5173}
   seed:
     demo: ${DEMO_MODE:false}
+  precificacao:
+    valor-por-credito: ${VALOR_POR_CREDITO:125.00}

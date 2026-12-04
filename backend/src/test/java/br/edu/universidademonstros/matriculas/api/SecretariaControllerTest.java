@@ -19,6 +19,8 @@ import br.edu.universidademonstros.matriculas.repositorio.PeriodoMatriculaReposi
 import br.edu.universidademonstros.matriculas.repositorio.UsuarioRepository;
 import br.edu.universidademonstros.matriculas.servico.ErroDeDominio;
 import br.edu.universidademonstros.matriculas.servico.FechamentoSemestreService;
+import br.edu.universidademonstros.matriculas.servico.PrecificacaoService;
+import br.edu.universidademonstros.matriculas.servico.ResumoFinanceiroService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -29,6 +31,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.time.Instant;
+import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -44,6 +47,8 @@ class SecretariaControllerTest {
     @Mock private NotificacaoCobrancaRepository notificacoesCobranca;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private FechamentoSemestreService fechamento;
+    @Mock private PrecificacaoService precificacao;
+    @Mock private ResumoFinanceiroService financeiro;
 
     @Test
     void geraCodigoSequencialAoCriarDisciplina() {
@@ -52,6 +57,7 @@ class SecretariaControllerTest {
         when(usuarios.findById("professor-1")).thenReturn(Optional.of(professor));
         Curso curso = new Curso("Engenharia de Sustos", 120, new ArrayList<>());
         when(cursos.findById("curso-1")).thenReturn(Optional.of(curso));
+        when(precificacao.valorCadastro(3, new BigDecimal("360.00"))).thenReturn(new BigDecimal("360.00"));
         when(disciplinas.findAll()).thenReturn(List.of(
                 new Disciplina("2026.1", "MON101", "Introdução", "", 3, "professor-1", "curso-1"),
                 new Disciplina("2026.2", "MON106", "Criaturas e Cultura", "", 2, "professor-1", "curso-1"),
@@ -61,7 +67,7 @@ class SecretariaControllerTest {
 
         Disciplina criada = controller.criarDisciplina(new DisciplinaCriacaoRequisicao(
                 "2026.2", "História dos Sustos", "Panorama da universidade.", 3,
-                List.of("SEGUNDA"), "14:00", "15:40", "professor-1", "curso-1"));
+                List.of("SEGUNDA"), "14:00", "15:40", "professor-1", "curso-1", new BigDecimal("360.00")));
 
         assertEquals("MON107", criada.getCodigo());
         verify(cursos).save(curso);
@@ -102,6 +108,6 @@ class SecretariaControllerTest {
 
     private SecretariaController controller() {
         return new SecretariaController(usuarios, disciplinas, cursos, periodos, inscricoes,
-                passwordEncoder, fechamento, notificacoesCobranca);
+                passwordEncoder, fechamento, notificacoesCobranca, precificacao, financeiro);
     }
 }
